@@ -10,6 +10,49 @@ service cloud.firestore {
     function noEmail(data) {
       return !data.keys().hasAny(['email', 'mail', 'correo']);
     }
+    /* Administrador = existe el documento admins/{uid}. Ese documento solo se
+       crea a mano desde la consola de Firebase (las reglas no dejan escribirlo). */
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /* ---------- Panel de administración ---------- */
+
+    /* Cada usuario puede comprobar si su propio uid está en admins. Nadie escribe aquí. */
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    match /miembros/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /pagos/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    /* Consulta pública mínima desde la landing. El id es el hash del teléfono.
+       Solo se puede leer UN documento si se conoce su id (get); no se puede listar.
+       Contiene únicamente nombre de pila y fecha de vencimiento. */
+    match /vencimientos/{hash} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nombrePila', 'fechaVencimiento', 'actualizadoEn'])
+        && request.resource.data.nombrePila is string
+        && request.resource.data.nombrePila.size() <= 24
+        && request.resource.data.fechaVencimiento is string
+        && request.resource.data.fechaVencimiento.size() == 10;
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- Landing: racha y ranking (ya existentes) ---------- */
 
     /* Cada usuario solo lee y escribe su documento. Sin email. */
     match /users/{uid} {

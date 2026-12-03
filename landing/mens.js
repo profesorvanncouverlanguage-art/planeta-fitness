@@ -1,7 +1,7 @@
 /* Aviso cálido de membresía en la landing. Se guarda solo en este navegador. */
 (function () {
   const KEY = "pf-ibague-mensualidad-v1";
-  const WA = "https://wa.me/573105676981";
+  const WA = "https://wa.me/573173863239";
   const $ = (s, r = document) => r.querySelector(s);
   const form = $("#dues-form");
   const msg = $("#dues-msg");
@@ -85,6 +85,39 @@
     }
   }
 
+  /* Opcional (solo con Firebase): consulta el vencimiento por teléfono. */
+  const telInput = $("#dues-tel");
+  async function consultarPorTelefono(tel, quiet) {
+    const cloud = window.PFCloud;
+    if (!cloud || !cloud.enabled || !cloud.getVencimiento) return false;
+    try {
+      const v = await cloud.getVencimiento(tel);
+      if (!v || !v.fechaVencimiento) {
+        if (!quiet) {
+          msg.hidden = false;
+          msg.className = "dues-msg";
+          msg.textContent = "No encontramos ese número. Escribe tu fecha a mano o pregunta en recepción.";
+        }
+        return false;
+      }
+      const prev = load();
+      save({ nombre: prev.nombre || v.nombrePila || "", vence: v.fechaVencimiento, tel });
+      render();
+      return true;
+    } catch (e) {
+      if (!quiet) {
+        msg.hidden = false;
+        msg.className = "dues-msg";
+        msg.textContent = "Ahora mismo no pudimos consultarlo. Escribe tu fecha a mano.";
+      }
+      return false;
+    }
+  }
+  $("#dues-consultar")?.addEventListener("click", () => {
+    const tel = (telInput?.value || "").trim();
+    if (tel) consultarPorTelefono(tel, false);
+  });
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const nombre = ($("#dues-nombre")?.value || "").trim().slice(0, 24);
@@ -95,7 +128,8 @@
       msg.textContent = "Indica hasta cuándo tienes tu membresía, para poder recordártelo.";
       return;
     }
-    save({ nombre, vence });
+    const tel = (telInput?.value || "").trim();
+    save(tel ? { nombre, vence, tel } : { nombre, vence });
     render();
   });
   $("#dues-borrar")?.addEventListener("click", () => {
@@ -105,4 +139,11 @@
     render();
   });
   render();
+  {
+    const d = load();
+    if (d.tel) {
+      if (telInput) telInput.value = d.tel;
+      consultarPorTelefono(d.tel, true);
+    }
+  }
 })();

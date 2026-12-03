@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203g">
+  <link rel="stylesheet" href="styles.css?v=20261203j">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -32,7 +32,8 @@
       <div class="gate-card admin-login-card">
         <p class="eyebrow">Panel interno</p>
         <h1>Administración</h1>
-        <p>Membresías del templo. El acceso se cambia en <code>admin-config.js</code>. No es una clave de servidor: solo evita que el panel se abra de un vistazo en este navegador. Los socios se guardan en este aparato.</p>
+        <p id="login-intro">Membresías del templo. El acceso se cambia en <code>admin-config.js</code>. No es una clave de servidor: solo evita que el panel se abra de un vistazo en este navegador. Los socios se guardan en este aparato.</p>
+        <p class="muted" id="login-modo" hidden></p>
         <form id="admin-form">
           <label class="muted" for="admin-user">Usuario</label>
           <input id="admin-user" name="usuario" autocomplete="username" required>
@@ -54,6 +55,7 @@
           <h1>Membresías</h1>
           <p class="demo-banner" id="demo-banner" hidden>Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
           <p class="muted admin-dir">Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima</p>
+          <p class="muted" id="admin-modo"></p>
         </div>
       </div>
 
@@ -63,6 +65,7 @@
         <label class="btn btn-ghost file-btn">Importar JSON
           <input id="btn-importar" type="file" accept="application/json,.json">
         </label>
+        <button class="btn btn-ghost" type="button" id="btn-migrar" hidden>Importar a Firestore los socios guardados en este navegador</button>
         <button class="btn btn-ghost" type="button" id="btn-limpiar-demo">Borrar demostración y empezar en limpio</button>
       </div>
       <p class="muted" id="admin-toast-line" role="status"></p>
@@ -81,7 +84,7 @@
         <article class="kpi-card">
           <p class="eyebrow">Por vencer</p>
           <div class="kpi-num warn" id="kpi-porvencer">—</div>
-          <p class="muted">En 5 días o menos</p>
+          <p class="muted" id="kpi-porvencer-sub">En 5 días o menos</p>
         </article>
         <article class="kpi-card">
           <p class="eyebrow">Vencidos</p>
@@ -107,6 +110,28 @@
           </div>
         </article>
       </div>
+
+      <article class="train-card" style="margin-top:18px" id="card-ajustes">
+        <h2>Ajustes</h2>
+        <form id="form-config" class="dues-form">
+          <label>Días de alerta antes de vencer
+            <input id="cfg-dias" type="number" min="0" max="60" required>
+          </label>
+          <label>Duración del mes
+            <select id="cfg-modo">
+              <option value="calendario">Mes calendario (mismo día del mes siguiente)</option>
+              <option value="dias">Número fijo de días</option>
+            </select>
+          </label>
+          <label>Días por mes (si es fijo)
+            <input id="cfg-duracion" type="number" min="1" max="366" required>
+          </label>
+          <label>Valor mensual por defecto (COP)
+            <input id="cfg-valor" type="number" min="0" step="1000" required>
+          </label>
+          <button class="btn btn-gold" type="submit">Guardar ajustes</button>
+        </form>
+      </article>
 
       <article class="train-card" style="margin-top:18px">
         <div class="table-head">
@@ -171,8 +196,16 @@
             <input id="socio-valor" type="number" min="0" step="1000" required>
           </label>
         </div>
-        <label>Fecha de vencimiento
-          <input id="socio-vence" type="date" required>
+        <div class="form-row">
+          <label>Fecha de inicio
+            <input id="socio-inicio" type="date">
+          </label>
+          <label>Fecha de vencimiento
+            <input id="socio-vence" type="date" required>
+          </label>
+        </div>
+        <label>Notas (opcional)
+          <textarea id="socio-notas" rows="2" maxlength="300"></textarea>
         </label>
         <div class="gate-actions">
           <button class="btn btn-gold" type="submit">Guardar socio</button>
@@ -244,10 +277,12 @@
   </div>
 
   <footer>
-    <div class="wrap legal">Panel interno. Los socios se guardan en este navegador (localStorage). Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
+    <div class="wrap legal">Panel interno. Sin Firebase, los socios se guardan en este navegador (localStorage); con Firebase configurado, en Firestore. Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
   </footer>
 
-  <script src="admin-config.js?v=20261203g"></script>
-  <script src="admin.js?v=20261203g"></script>
+  <script src="firebase-config.js?v=20261203j"></script>
+  <script src="admin-config.js?v=20261203j"></script>
+  <script src="admin-logic.js?v=20261203j"></script>
+  <script src="admin.js?v=20261203j"></script>
 </body>
 </html>

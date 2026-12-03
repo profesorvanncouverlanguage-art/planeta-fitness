@@ -1,8 +1,136 @@
-# Firebase para Planeta Fitness — guía para Santiago
+# Firebase para Planeta Fitness — estado y pasos para Santiago
 
-La landing ya funciona sin cuentas: racha, nombre, series e historial local van en `localStorage`. El código de nube está listo detrás de una `firebaseConfig` vacía. Mientras esa config no tenga `apiKey` y `projectId`, no se carga el SDK, y el login y el ranking permanecen ocultos.
+Proyecto Firebase: **planeta-fitness-ibague** (Firestore `(default)` en `southamerica-east1`, modo producción; Authentication con correo y contraseña).
 
-## Qué cubre el plan gratuito Spark
+## Dónde está la configuración
+
+Un solo archivo: **`landing/firebase-config.js`**. Ahí van, entre comillas, `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId` y `vapidKey` (ya están los del proyecto). Los mismos seis primeros valores están repetidos en `landing/firebase-messaging-sw.js` (service worker de notificaciones).
+
+- Si `apiKey`, `projectId` y `appId` quedan vacíos, todo vuelve solo al **modo local** (localStorage, acceso de `admin-config.js`). Nada se rompe.
+- Esos valores no son secretos; quien protege los datos son las reglas de Firestore (abajo).
+- Mientras no exista el primer admin, el panel se puede abrir en modo local con `admin.html?modo=local`.
+
+## Pasos en la consola (en este orden)
+
+1. **Publicar las reglas.** Console → Firestore Database → pestaña **Reglas** → borrar todo, pegar el texto de la sección «Reglas» de más abajo (o el archivo `landing/firestore.rules`) → **Publicar**.
+2. **Crear el usuario admin.** Console → Authentication → Users → **Add user** → correo y contraseña (mínimo 6 caracteres) → Add. Copia el **User UID** de esa fila.
+3. **Registrarlo como admin.** Console → Firestore Database → Datos → **Iniciar colección** → ID de colección `admins` → ID de documento = el **User UID** copiado → añade el campo `activo` (boolean) = `true` → Guardar. (El valor del campo no importa; cuenta que el documento exista.)
+4. Abrir `https://profesorvanncouverlanguage-art.github.io/planeta-fitness/landing/admin.html`, entrar con ese correo y contraseña.
+5. En el panel: **Ajustes** (días de alerta, mes calendario o N días, valor mensual por defecto) → Guardar. Si en este navegador había socios en modo local, aparece **«Importar a Firestore los socios guardados en este navegador»** (se hace una vez; es idempotente y omite la demostración).
+6. Más admins: repetir los pasos 2 y 3 para cada persona.
+
+Dominio autorizado: `profesorvanncouverlanguage-art.github.io` (ya añadido en Authentication → Settings → Authorized domains).
+
+## Modelo de datos (Firestore)
+
+- `miembros/{id}`: `nombre`, `telefono`, `correo`, `plan`, `valorMensual`, `fechaInicio`, `fechaVencimiento` (AAAA-MM-DD), `estadoPago` (`al-dia` | `por-vencer` | `vencido`; el panel siempre lo **calcula** al mostrar y lo deja guardado al crear, editar o registrar un pago), `notas`, `creadoEn`, `actualizadoEn`.
+- `pagos/{id}`: `miembroId`, `nombreMiembro`, `monto`, `fecha`, `metodo`, `extendioVencimiento`, `registradoPor` (correo del admin), `creadoEn`. Al eliminar un socio sus pagos se conservan (registro contable).
+- `config/general`: `diasAlertaVencimiento` (5), `modoMes` (`calendario` = mismo día del mes siguiente, o `dias`), `duracionMesDias` (30, solo con `modoMes: dias`), `valorMensualPorDefecto`. Por defecto el panel usa **mes calendario**, como hasta ahora; si Santiago quiere «30 días fijos» se cambia en Ajustes.
+- `admins/{uid}`: solo para dar permisos; únicamente se crea a mano en la consola.
+- `vencimientos/{hash}`: consulta pública mínima de la landing. `hash` = SHA-256 de `pf-ibague-v1:` + los últimos 10 dígitos del teléfono. Contiene solo `nombrePila`, `fechaVencimiento` y `actualizadoEn`. El panel lo crea, actualiza y borra solo cuando se guarda un socio, se registra un pago o se elimina.
+
+Tiempo real: el panel usa `onSnapshot` sobre `miembros`, `pagos` y `config/general`; los totales y alertas se recalculan en cada cambio.
+
+### Privacidad de `vencimientos`
+Cualquiera puede **leer un documento si conoce su id** (no se puede listar la colección). Como el id sale del teléfono, alguien que pruebe números podría averiguar el nombre de pila y la fecha de vencimiento de un socio; no hay teléfono, correo, apellido, plan ni montos. Si eso se considera mucho, basta con vaciar el campo teléfono en el socio (o no usar la consulta): la landing sigue funcionando con la fecha local.
+
+## Landing
+
+El aviso de mensualidad sigue guardándose en el aparato de cada socio. Con Firebase activo aparece, dentro de ese mismo formulario, un campo opcional **Teléfono** y el botón **Consultar mi vencimiento**: trae el nombre de pila y la fecha desde `vencimientos`. El SDK de Firebase solo se descarga cuando se usa esa consulta.
+
+La tarjeta «Entrar y ranking» (Google) sigue oculta porque el proveedor Google no está activado. Para usarla: activar Google en Authentication → Sign-in method y cambiar `data-cloud-social` por `data-cloud` en esa tarjeta (en `build_html.py`).
+
+## Reglas (`firestore.rules`)
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function noEmail(data) {
+      return !data.keys().hasAny(['email', 'mail', 'correo']);
+    }
+    /* Administrador = existe el documento admins/{uid}. Ese documento solo se
+       crea a mano desde la consola de Firebase (las reglas no dejan escribirlo). */
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    /* ---------- Panel de administración ---------- */
+
+    /* Cada usuario puede comprobar si su propio uid está en admins. Nadie escribe aquí. */
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, write: if false;
+    }
+
+    match /miembros/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /pagos/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    /* Consulta pública mínima desde la landing. El id es el hash del teléfono.
+       Solo se puede leer UN documento si se conoce su id (get); no se puede listar.
+       Contiene únicamente nombre de pila y fecha de vencimiento. */
+    match /vencimientos/{hash} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nombrePila', 'fechaVencimiento', 'actualizadoEn'])
+        && request.resource.data.nombrePila is string
+        && request.resource.data.nombrePila.size() <= 24
+        && request.resource.data.fechaVencimiento is string
+        && request.resource.data.fechaVencimiento.size() == 10;
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- Landing: racha y ranking (ya existentes) ---------- */
+
+    /* Cada usuario solo lee y escribe su documento. Sin email. */
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && noEmail(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    /* Ranking público, de solo lectura, sin email.
+       El dueño puede publicar únicamente campos seguros. */
+    match /ranking/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid)
+        && noEmail(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'streak', 'sets', 'updatedAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.streak is int
+        && request.resource.data.sets is int;
+      allow delete: if isOwner(uid);
+    }
+  }
+}
+```
+
+## Pruebas hechas
+
+`tools/firebase-tests/` contiene las pruebas con el emulador de Firestore y Auth: 24 casos de reglas (admin sí; otro usuario y anónimo no; `vencimientos` solo `get`; campos extra rechazados) y un recorrido de extremo a extremo del panel y la landing (login, CRUD, pagos, ajustes, tiempo real, migración, consulta por teléfono, modo local sin config). Requieren Java 21+ y `npm i firebase-tools @firebase/rules-unit-testing firebase`.
+
+## Anexo · Qué cubre el plan gratuito Spark
 
 Fuentes oficiales (consultadas el 2 de diciembre de 2026):
 
@@ -31,18 +159,3 @@ Alternativa sin pasar a Blaze: un **cron de GitHub Actions** (gratis en reposito
 
 En iPhone y iPad, las notificaciones web solo funcionan a partir de **iOS / iPadOS 16.4**, y únicamente si la persona **agrega la página a la pantalla de inicio**. Lo documenta WebKit: [Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) y Apple: [Sending web push notifications in web apps and browsers](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers). Hace falta un manifiesto con `display: "standalone"` (ya está en `manifest.webmanifest`). En Safari, sin el ícono en inicio, el permiso de push no está disponible. En Android y escritorio, el navegador puede pedirlo sin ese paso.
 
-## Qué tiene que hacer Santiago (o lo que haríamos en el navegador con su sesión de Google)
-
-1. Entrar a [https://console.firebase.google.com](https://console.firebase.google.com) con su cuenta de Google.
-2. Crear un proyecto, por ejemplo `planeta-fitness-ibague`. Google Analytics es opcional.
-3. Dejar el proyecto en el **plan Spark**. No hace falta tarjeta para cuentas, racha, historial ni ranking.
-4. Añadir una app web (`</>`), con el apodo Planeta Fitness, y copiar el objeto `firebaseConfig` (`apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId`).
-5. En Authentication → Sign-in method, activar **Google** y, si quiere, **Correo/contraseña**. Añadir como dominio autorizado `profesorvanncouverlanguage-art.github.io`.
-6. En Firestore, crear la base en modo producción (región cercana, por ejemplo `southamerica-east1` o `us-central1`) y pegar las reglas de `site/firestore.rules`. Crear no hace falta a mano las colecciones `users` y `ranking`: salen al primer inicio de sesión.
-7. En Configuración del proyecto → Cloud Messaging → Certificados de Web Push, generar un par de claves y copiar la **clave de pares (VAPID)**.
-8. Entregar estos datos (se pegan en `firebase-config.js` y en `firebase-messaging-sw.js`):
-   - el objeto `firebaseConfig` completo
-   - la clave VAPID
-9. Si más adelante quiere los recordatorios «te toca hoy» sin Blaze: crear en Google Cloud una cuenta de servicio con permiso para FCM, descargar el JSON y guardarlo como secreto de GitHub. Si prefiere Functions programadas, pasar a Blaze (tarjeta) y avisar.
-
-Con eso se puede activar login, sincronizar racha y nombre, mostrar el ranking (nombre visible, racha y series; nunca el correo) y, cuando exista un disparador, los avisos.

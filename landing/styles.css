@@ -582,3 +582,8 @@ mark.ind-key{background:rgba(224,176,58,.16);color:var(--ink);padding:0 .15em;bo
 @media (min-width:901px) and (max-width:1240px){
   .nav-links a{padding:10px 8px;letter-spacing:.1em;font-size:.72rem}
 }
+.admin-modal-card textarea{width:100%;background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:inherit;resize:vertical}
+.dues-form select{background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px}
+[hidden]{display:none!important}
+html.pf-cloud .dues-form label[data-cloud]{display:flex}
+html.pf-cloud .dues-form button[data-cloud]{display:inline-flex}

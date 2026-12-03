@@ -13,7 +13,8 @@
     async signOut() {},
     async syncProfile() {},
     async syncRacha() {},
-    async loadRanking() { return []; }
+    async loadRanking() { return []; },
+    async getVencimiento() { return null; }
   };
   if (!enabled) return;
 
@@ -47,6 +48,11 @@
       });
       auth = firebase.auth();
       db = firebase.firestore();
+      const emu = window.PF_FIREBASE_EMULATOR; /* solo pruebas */
+      if (emu) {
+        auth.useEmulator("http://" + emu.host + ":" + emu.authPort, { disableWarnings: true });
+        db.useEmulator(emu.host, emu.firestorePort);
+      }
       try { messaging = firebase.messaging(); } catch (e) { messaging = null; }
       auth.onAuthStateChanged((user) => {
         document.dispatchEvent(new CustomEvent("pf:auth", { detail: { user } }));
@@ -108,6 +114,14 @@
     const qs = await db.collection("ranking").orderBy("streak", "desc").limit(20).get();
     return qs.docs.map((d) => d.data());
   };
+  /* Consulta pública mínima: vencimientos/{hash del teléfono} con solo nombre de pila y fecha. */
+  window.PFCloud.getVencimiento = async function (telefono) {
+    const { db } = await init();
+    const L = window.PFAdminLogic;
+    if (!L || !L.telValido(telefono)) return null;
+    const snap = await db.collection("vencimientos").doc(await L.hashTel(telefono)).get();
+    return snap.exists ? snap.data() : null;
+  };
   window.PFCloud.requestNotifications = async function () {
     const { messaging } = await init();
     if (!messaging || !conf.vapidKey) return null;
@@ -123,5 +137,5 @@
     }
     return token;
   };
-  init().catch((err) => console.warn("Firebase no se inició:", err));
+  /* El SDK se carga solo cuando hace falta (consulta de vencimiento, login), no al abrir la página. */
 })();

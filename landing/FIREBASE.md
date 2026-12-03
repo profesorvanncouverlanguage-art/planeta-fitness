@@ -15,11 +15,11 @@ Un solo archivo: **`landing/firebase-config.js`**. Ahí van, entre comillas, `ap
 1. **Publicar las reglas.** Console → Firestore Database → pestaña **Reglas** → borrar todo, pegar el texto de la sección «Reglas» de más abajo (o el archivo `landing/firestore.rules`) → **Publicar**.
 2. **Crear el usuario admin.** Console → Authentication → Users → **Add user** → correo y contraseña (mínimo 6 caracteres) → Add. Copia el **User UID** de esa fila.
 3. **Registrarlo como admin.** Console → Firestore Database → Datos → **Iniciar colección** → ID de colección `admins` → ID de documento = el **User UID** copiado → añade el campo `activo` (boolean) = `true` → Guardar. (El valor del campo no importa; cuenta que el documento exista.)
-4. Abrir `https://profesorvanncouverlanguage-art.github.io/planeta-fitness/landing/admin.html`, entrar con ese correo y contraseña.
+4. Abrir `https://planeta-fitness-ibague.web.app/landing/admin.html` (también sirve `https://profesorvanncouverlanguage-art.github.io/planeta-fitness/landing/admin.html`; GitHub Pages se mantiene para los QR ya impresos), entrar con ese correo y contraseña.
 5. En el panel: **Ajustes** (días de alerta, mes calendario o N días, valor mensual por defecto) → Guardar. Si en este navegador había socios en modo local, aparece **«Importar a Firestore los socios guardados en este navegador»** (se hace una vez; es idempotente y omite la demostración).
 6. Más admins: repetir los pasos 2 y 3 para cada persona.
 
-Dominio autorizado: `profesorvanncouverlanguage-art.github.io` (ya añadido en Authentication → Settings → Authorized domains).
+Dominios autorizados en Authentication → Settings → Authorized domains: `planeta-fitness-ibague.web.app`, `planeta-fitness-ibague.firebaseapp.com` (los añade el propio Firebase) y `profesorvanncouverlanguage-art.github.io` (ya estaba).
 
 ## Modelo de datos (Firestore)
 

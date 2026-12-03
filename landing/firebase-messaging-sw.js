@@ -31,6 +31,6 @@ try {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = "https://profesorvanncouverlanguage-art.github.io/planeta-fitness/landing/#rutina";
+  const url = new URL("./#rutina", self.registration.scope).href;
   event.waitUntil(clients.openWindow(url));
 });

@@ -1,0 +1,17 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "**/node_modules/**",
+      "**/notes/**",
+      "**/tools/**",
+      "**/.git/**",
+      "**/.github/**"
+    ]
+  },
+  "firestore": {
+    "rules": "landing/firestore.rules"
+  }
+}

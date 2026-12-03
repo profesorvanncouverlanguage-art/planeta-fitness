@@ -798,7 +798,6 @@
   renderSaludo(true);
   renderPlaylist();
   restoreLocal();
-  renderRest();
   if (!loadPerfil().nombre) openNameGate(false);
   setTimeout(applyHash, 100);
   document.addEventListener("pf:racha", () => renderSaludo(false));

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Administración — Planeta Fitness Ibagué</title>
-  <meta name="description" content="Panel interno de mensualidades del Gym Planeta Fitness Ibagué.">
+  <meta name="description" content="Panel interno de membresías del Gym Planeta Fitness Ibagué.">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#070706">
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203f">
+  <link rel="stylesheet" href="styles.css?v=20261203g">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -32,7 +32,7 @@
       <div class="gate-card admin-login-card">
         <p class="eyebrow">Panel interno</p>
         <h1>Administración</h1>
-        <p>Mensualidades del templo. El acceso se cambia en <code>admin-config.js</code>. No es una clave de servidor: solo evita que el panel se abra de un vistazo en este navegador.</p>
+        <p>Membresías del templo. El acceso se cambia en <code>admin-config.js</code>. No es una clave de servidor: solo evita que el panel se abra de un vistazo en este navegador. Los socios se guardan en este aparato.</p>
         <form id="admin-form">
           <label class="muted" for="admin-user">Usuario</label>
           <input id="admin-user" name="usuario" autocomplete="username" required>
@@ -51,11 +51,21 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">Gym Planeta Fitness · Ibagué</p>
-          <h1>Mensualidades</h1>
-          <p class="demo-banner" role="status">Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
+          <h1>Membresías</h1>
+          <p class="demo-banner" id="demo-banner" hidden>Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
           <p class="muted admin-dir">Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima</p>
         </div>
       </div>
+
+      <div class="admin-toolbar">
+        <button class="btn btn-gold" type="button" id="btn-nuevo">Agregar socio</button>
+        <button class="btn btn-ghost" type="button" id="btn-exportar">Exportar JSON</button>
+        <label class="btn btn-ghost file-btn">Importar JSON
+          <input id="btn-importar" type="file" accept="application/json,.json">
+        </label>
+        <button class="btn btn-ghost" type="button" id="btn-limpiar-demo">Borrar demostración y empezar en limpio</button>
+      </div>
+      <p class="muted" id="admin-toast-line" role="status"></p>
 
       <div class="kpi-grid">
         <article class="kpi-card gold">
@@ -66,7 +76,7 @@
         <article class="kpi-card">
           <p class="eyebrow">Al día</p>
           <div class="kpi-num ok" id="kpi-aldia">—</div>
-          <p class="muted">Miembros al corriente</p>
+          <p class="muted">Membresía vigente</p>
         </article>
         <article class="kpi-card">
           <p class="eyebrow">Por vencer</p>
@@ -76,7 +86,7 @@
         <article class="kpi-card">
           <p class="eyebrow">Vencidos</p>
           <div class="kpi-num danger" id="kpi-vencidos">—</div>
-          <p class="muted">Mensualidad atrasada</p>
+          <p class="muted">Membresía vencida</p>
         </article>
       </div>
 
@@ -90,7 +100,7 @@
           <div class="table-wrap">
             <table class="admin-table">
               <thead>
-                <tr><th>Miembro</th><th>Plan</th><th>Pagó el</th><th>Valor</th></tr>
+                <tr><th>Socio</th><th>Fecha</th><th>Método</th><th>Valor</th></tr>
               </thead>
               <tbody id="tabla-pagos"></tbody>
             </table>
@@ -100,7 +110,7 @@
 
       <article class="train-card" style="margin-top:18px">
         <div class="table-head">
-          <h2>Miembros activos</h2>
+          <h2>Socios</h2>
           <label class="muted">Estado
             <select id="filtro-estado">
               <option value="todos">Todos</option>
@@ -111,15 +121,16 @@
           </label>
         </div>
         <div class="table-wrap">
-          <table class="admin-table">
+          <table class="admin-table" id="tabla-socios-wrap">
             <thead>
               <tr>
-                <th>Miembro</th>
+                <th>Socio</th>
+                <th>Contacto</th>
                 <th>Plan</th>
-                <th>Último pago</th>
                 <th>Vence</th>
                 <th>Valor</th>
                 <th>Estado</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="tabla-miembros"></tbody>
@@ -129,11 +140,114 @@
     </section>
   </main>
 
+  <!-- Modal socio -->
+  <div class="admin-modal" id="modal-socio" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2 id="socio-titulo">Nuevo socio</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-socio" aria-label="Cerrar">×</button>
+      </div>
+      <form id="form-socio">
+        <input type="hidden" id="socio-id">
+        <label>Nombre completo
+          <input id="socio-nombre" required maxlength="60" autocomplete="name">
+        </label>
+        <label>Teléfono o contacto
+          <input id="socio-telefono" required maxlength="40" autocomplete="tel" inputmode="tel">
+        </label>
+        <label>Correo (opcional)
+          <input id="socio-correo" type="email" maxlength="80" autocomplete="email">
+        </label>
+        <div class="form-row">
+          <label>Plan
+            <select id="socio-plan">
+              <option>Básico</option>
+              <option>Full</option>
+              <option>Pareja</option>
+              <option>Otro</option>
+            </select>
+          </label>
+          <label>Valor de la mensualidad (COP)
+            <input id="socio-valor" type="number" min="0" step="1000" required>
+          </label>
+        </div>
+        <label>Fecha de vencimiento
+          <input id="socio-vence" type="date" required>
+        </label>
+        <div class="gate-actions">
+          <button class="btn btn-gold" type="submit">Guardar socio</button>
+          <button class="btn btn-ghost" type="button" data-close-modal="modal-socio">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal pago -->
+  <div class="admin-modal" id="modal-pago" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2 id="pago-titulo">Registrar pago</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-pago" aria-label="Cerrar">×</button>
+      </div>
+      <form id="form-pago">
+        <input type="hidden" id="pago-socio-id">
+        <p class="muted" id="pago-socio-nombre"></p>
+        <div class="form-row">
+          <label>Monto (COP)
+            <input id="pago-monto" type="number" min="0" step="1000" required>
+          </label>
+          <label>Fecha
+            <input id="pago-fecha" type="date" required>
+          </label>
+        </div>
+        <label>Método
+          <select id="pago-metodo">
+            <option>Efectivo</option>
+            <option>Transferencia</option>
+            <option>Nequi</option>
+            <option>Daviplata</option>
+            <option>Tarjeta</option>
+            <option>Otro</option>
+          </select>
+        </label>
+        <label class="check">
+          <input id="pago-extender" type="checkbox" checked>
+          Extender el vencimiento automáticamente un mes
+        </label>
+        <div class="gate-actions">
+          <button class="btn btn-gold" type="submit">Guardar pago</button>
+          <button class="btn btn-ghost" type="button" data-close-modal="modal-pago">Cancelar</button>
+        </div>
+      </form>
+      <h3 class="hist-title">Historial de pagos</h3>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Fecha</th><th>Método</th><th>Monto</th><th></th></tr>
+          </thead>
+          <tbody id="pago-historial"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmar borrar -->
+  <div class="admin-modal" id="modal-borrar" hidden>
+    <div class="admin-modal-card slim">
+      <h2>¿Eliminar a este socio?</h2>
+      <p class="muted" id="borrar-texto">Se borrarán también su historial de pagos en este navegador. Esta acción no se puede deshacer.</p>
+      <div class="gate-actions">
+        <button class="btn btn-gold" type="button" id="borrar-confirmar">Sí, eliminar</button>
+        <button class="btn btn-ghost" type="button" data-close-modal="modal-borrar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <div class="wrap legal">Panel interno de demostración. El ingreso no viaja a un servidor. Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
+    <div class="wrap legal">Panel interno. Los socios se guardan en este navegador (localStorage). Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
   </footer>
 
-  <script src="admin-config.js?v=20261203f"></script>
-  <script src="admin.js?v=20261203f"></script>
+  <script src="admin-config.js?v=20261203g"></script>
+  <script src="admin.js?v=20261203g"></script>
 </body>
 </html>

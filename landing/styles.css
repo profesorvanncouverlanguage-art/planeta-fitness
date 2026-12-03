@@ -435,10 +435,12 @@ html.pf-cloud [data-cloud]{display:block}
 .dues-form input{background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;min-width:180px}
 .dues-msg{margin:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);color:var(--ink);font-size:1.02rem;line-height:1.45}
 .dues-msg.dues-ok{border-color:rgba(61,207,142,.35);background:rgba(61,207,142,.08)}
-.dues-msg.dues-warn{border-color:rgba(224,176,58,.45);background:rgba(224,176,58,.1)}
-.dues-msg.dues-late{border-color:rgba(232,93,76,.45);background:rgba(232,93,76,.1);color:#f6d4cf}
-.dues-card.dues-late{border-color:rgba(232,93,76,.35)}
-.dues-card.dues-warn{border-color:rgba(224,176,58,.35)}
+.dues-msg.dues-soon,.dues-msg.dues-missed,.dues-msg.dues-warn{
+  border-color:rgba(224,176,58,.45);background:rgba(224,176,58,.1);color:var(--ink)
+}
+.dues-card.dues-soon,.dues-card.dues-missed,.dues-card.dues-warn{border-color:rgba(224,176,58,.45)}
+.dues-cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.dues-cta-note{margin:0;font-size:.82rem}
 
 /* ===== admin ===== */
 .admin-page{padding-top:var(--nav-h)}
@@ -487,4 +489,38 @@ html.pf-cloud [data-cloud]{display:block}
 }
 @media (max-width:560px){
   .kpi-grid,.admin-grid{grid-template-columns:1fr}
+}
+
+.admin-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.admin-toolbar .file-btn input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.acciones{display:flex;flex-wrap:wrap;gap:4px}
+.acciones .chip{padding:5px 8px;font-size:.68rem}
+.mini{color:var(--muted);font-size:.78rem;margin-top:2px}
+.admin-modal{
+  position:fixed;inset:0;z-index:210;background:rgba(5,5,4,.72);backdrop-filter:blur(10px);
+  display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;
+}
+.admin-modal[hidden]{display:none!important}
+.admin-modal-card{
+  width:min(560px,100%);margin:48px auto 24px;background:linear-gradient(180deg,#17150f,#0e0d0a);
+  border:1px solid var(--line);border-radius:24px;padding:22px 22px 26px;box-shadow:var(--shadow);
+}
+.admin-modal-card.slim{width:min(440px,100%)}
+.admin-modal-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.admin-modal-card h2{font-family:var(--font-d);font-size:2rem;margin:0 0 8px}
+.admin-modal-card form label,.admin-modal-card .form-row label{
+  display:flex;flex-direction:column;gap:6px;margin:0 0 12px;font-size:.78rem;
+  font-family:var(--font-s);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)
+}
+.admin-modal-card input,.admin-modal-card select{
+  background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;width:100%
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-modal-card label.check{flex-direction:row;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-family:var(--font-b);font-size:.92rem;color:var(--ink)}
+.admin-modal-card label.check input{width:auto}
+.hist-title{font-family:var(--font-d);font-size:1.5rem;margin:22px 0 8px}
+@media (max-width:560px){
+  .form-row{grid-template-columns:1fr}
+  .admin-table .acciones{flex-direction:column;align-items:stretch}
+  .admin-modal-card{margin-top:16px;padding:18px 16px 20px}
 }

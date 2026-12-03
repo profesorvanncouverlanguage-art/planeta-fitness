@@ -1,10 +1,12 @@
-/* Aviso de vencimiento de mensualidad en la landing. Se guarda solo en este navegador. */
+/* Aviso cálido de membresía en la landing. Se guarda solo en este navegador. */
 (function () {
   const KEY = "pf-ibague-mensualidad-v1";
+  const WA = "https://wa.me/573173863239";
   const $ = (s, r = document) => r.querySelector(s);
   const form = $("#dues-form");
   const msg = $("#dues-msg");
   const card = $("#dues-card");
+  const cta = $("#dues-renovar");
   if (!form || !msg) return;
 
   function load() {
@@ -33,39 +35,54 @@
     if (!d) return "";
     return d.toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
   }
+  function waHref(nombre) {
+    const quien = nombre ? nombre.trim() : "";
+    const texto = quien
+      ? `Hola, soy ${quien}. Quiero renovar mi membresía de Planeta Fitness.`
+      : "Hola, quiero renovar mi membresía de Planeta Fitness.";
+    return WA + "?text=" + encodeURIComponent(texto);
+  }
 
   function render() {
     const data = load();
     if (data.nombre && $("#dues-nombre")) $("#dues-nombre").value = data.nombre;
     if (data.vence && $("#dues-fecha")) $("#dues-fecha").value = data.vence;
-    card?.classList.remove("dues-ok", "dues-warn", "dues-late");
+    card?.classList.remove("dues-ok", "dues-soon", "dues-missed");
+    if (cta) cta.hidden = true;
     if (!data.vence) {
       msg.hidden = false;
       msg.className = "dues-msg";
-      msg.textContent = "Escribe tu nombre y la fecha en que vence tu mensualidad. Se queda guardada en este celular.";
+      msg.textContent = "Escribe tu nombre y hasta cuándo tienes membresía. Lo guardamos en este celular, para recordarte con cariño cuándo renovar.";
       return;
     }
     const n = daysUntil(data.vence);
     const quien = data.nombre ? data.nombre.trim() : "Hola";
     let text, cls;
     if (n < 0) {
-      const abs = Math.abs(n);
-      text = `${quien}, tu mensualidad venció hace ${abs} día${abs === 1 ? "" : "s"} (${fmt(data.vence)}). Pasa por el gym a ponerte al día.`;
-      cls = "dues-late";
+      text = `${quien}, ¡te extrañamos! Renueva tu membresía y retoma tu racha.`;
+      cls = "dues-missed";
     } else if (n === 0) {
-      text = `${quien}, tu mensualidad vence hoy. Evita quedar en atraso.`;
-      cls = "dues-warn";
+      text = `${quien}, tu membresía vence hoy, ¡renuévala y sigue entrenando!`;
+      cls = "dues-soon";
     } else if (n <= 5) {
-      text = `${quien}, tu mensualidad vence en ${n} día${n === 1 ? "" : "s"} (${fmt(data.vence)}). Es un buen momento para pagar.`;
-      cls = "dues-warn";
+      text = `${quien}, tu membresía vence pronto, ¡renuévala y sigue entrenando!`;
+      cls = "dues-soon";
     } else {
-      text = `${quien}, tu mensualidad vence en ${n} días, el ${fmt(data.vence)}. Vas al día.`;
+      text = `${quien}, tu membresía está activa hasta el ${fmt(data.vence)}. ¡Te esperamos en el templo!`;
       cls = "dues-ok";
     }
     msg.hidden = false;
     msg.className = "dues-msg " + cls;
     card?.classList.add(cls);
     msg.textContent = text;
+    if (cta) {
+      cta.hidden = false;
+      const a = $("#dues-wa");
+      if (a) {
+        a.href = waHref(data.nombre);
+        a.textContent = n < 0 || n <= 5 ? "Renovar por WhatsApp" : "Escríbenos por WhatsApp";
+      }
+    }
   }
 
   form.addEventListener("submit", (e) => {
@@ -74,8 +91,8 @@
     const vence = $("#dues-fecha")?.value || "";
     if (!vence) {
       msg.hidden = false;
-      msg.className = "dues-msg dues-warn";
-      msg.textContent = "Indica la fecha en que vence tu mensualidad.";
+      msg.className = "dues-msg dues-soon";
+      msg.textContent = "Indica hasta cuándo tienes tu membresía, para poder recordártelo.";
       return;
     }
     save({ nombre, vence });
@@ -84,7 +101,7 @@
   $("#dues-borrar")?.addEventListener("click", () => {
     try { localStorage.removeItem(KEY); } catch {}
     form.reset();
-    card?.classList.remove("dues-ok", "dues-warn", "dues-late");
+    card?.classList.remove("dues-ok", "dues-soon", "dues-missed");
     render();
   });
   render();

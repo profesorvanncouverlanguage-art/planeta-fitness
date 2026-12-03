@@ -281,10 +281,11 @@
     if(target.classList.contains("detail") || target.dataset.kind==="maq"){
       target.classList.add("open");
     }
-    // if machine card, also open its section detail if present
     const det=document.getElementById("det-"+h.replace(/^maq-/,""));
     det?.classList.add("open");
+    requestAnimationFrame(()=> target.scrollIntoView({behavior:"smooth", block:"start"}));
   }
   window.addEventListener("hashchange", applyHash);
+  window.addEventListener("load", ()=> setTimeout(applyHash, 80));
   applyHash();
 })();

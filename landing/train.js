@@ -549,9 +549,8 @@
     const secEl = $("#rest-sec");
     if (minEl && document.activeElement !== minEl) minEl.value = String(Math.floor(restState.total / 60));
     if (secEl && document.activeElement !== secEl) secEl.value = String(restState.total % 60).padStart(2, "0");
-    $$("[data-rest-min]").forEach((b) => {
-      const sec = Number(b.dataset.restMin) * 60;
-      b.setAttribute("aria-pressed", sec === restState.total ? "true" : "false");
+    $$("[data-rest]").forEach((b) => {
+      b.setAttribute("aria-pressed", Number(b.dataset.rest) === restState.total ? "true" : "false");
     });
   }
 
@@ -662,8 +661,8 @@
 
   restState.total = loadRestGoal();
 
-  $$("[data-rest-min]").forEach((b) => {
-    b.addEventListener("click", () => setRestGoal(Number(b.dataset.restMin) * 60));
+  $$("[data-rest]").forEach((b) => {
+    b.addEventListener("click", () => setRestGoal(Number(b.dataset.rest)));
   });
   $("#rest-custom-go")?.addEventListener("click", () => {
     const m = Number($("#rest-min")?.value);

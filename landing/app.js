@@ -304,10 +304,27 @@
     render: renderRacha
   };
 
+  /* indicaciones: tarjetas cortas + versión completa plegada */
+  const indBtn = $("#ind-toggle");
+  const indFull = $("#indicaciones-completas");
+  function showIndFull(on, scroll){
+    if(!indFull || !indBtn) return;
+    indFull.hidden = !on;
+    indBtn.setAttribute("aria-expanded", String(!!on));
+    indBtn.textContent = on ? "Ocultar la versión completa" : "Leer todas las indicaciones";
+    if(on && scroll){
+      requestAnimationFrame(()=> indFull.scrollIntoView({behavior:"smooth", block:"start"}));
+    }
+  }
+  indBtn?.addEventListener("click", ()=> showIndFull(indFull.hidden, true));
+  $("#ind-open-all")?.addEventListener("click", ()=> $$("#indicaciones-completas details").forEach(d => d.open = true));
+  $("#ind-close-all")?.addEventListener("click", ()=> $$("#indicaciones-completas details").forEach(d => d.open = false));
+
   /* deep links: open detail if hash is an exercise or machine */
   function applyHash(){
     const h=location.hash.slice(1);
     if(!h) return;
+    if(h==="indicaciones-completas") showIndFull(true, false);
     const target=document.getElementById(h);
     if(!target) return;
     if(target.classList.contains("detail") || target.dataset.kind==="maq"){

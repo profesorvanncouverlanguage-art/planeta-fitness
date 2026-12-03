@@ -143,9 +143,9 @@ section{padding:96px 0}
 .maq-body .code{font-family:var(--font-s);letter-spacing:.16em;font-size:.68rem;color:var(--gold);margin:0 0 6px}
 .maq-body h3{font-size:.95rem;line-height:1.25}
 .maq-body p{margin:8px 0 0;font-size:.8rem}
-.maq-qr{position:absolute;top:12px;right:12px;width:68px;height:68px;background:#fff;border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.maq-qr svg{width:100%;height:100%;display:block}
-.qr-sticker svg{display:block}
+.maq-qr{position:absolute;top:12px;right:12px;width:86px;height:86px;background:#fff;border-radius:8px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.35);overflow:visible}
+.maq-qr img,.maq-qr svg{width:100%;height:100%;display:block;border-radius:2px}
+.qr-sticker img,.qr-sticker svg{width:150px;height:150px;display:block}
 
 /* RACHA */
 .racha-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:22px}

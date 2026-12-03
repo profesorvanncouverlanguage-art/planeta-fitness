@@ -11,7 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Planeta Fitness">
+  <link rel="stylesheet" href="styles.css?v=20261203d">
   <meta property="og:title" content="Planeta Fitness Ibagué — El templo de los androides">
   <meta property="og:description" content="La rutina del gym, las máquinas reales y tu racha de entrenos.">
   <meta property="og:image" content="img/hero-48-crop.webp">
@@ -26,6 +29,7 @@
       <nav class="nav-links" aria-label="Principal">
         <a href="#rutina">Rutina</a>
         <a href="#maquinas">Máquinas</a>
+        <a href="#saludo">Hoy</a>
         <a href="#racha">Racha</a>
         <a href="#qrs">QR</a>
         <a class="nav-cta" href="#racha">Empezar racha</a>
@@ -68,6 +72,24 @@
     </div>
   </div>
 
+
+  <section id="saludo" class="saludo-sec">
+    <div class="wrap">
+      <figure class="saludo-card" id="saludo-card">
+        <p class="eyebrow" id="saludo-kicker">Tu frase del día</p>
+        <blockquote id="saludo-frase">El templo te espera.</blockquote>
+        <div class="saludo-tools">
+          <div class="style-pills" role="radiogroup" aria-label="Estilo de las frases">
+            <button type="button" data-style="intenso" aria-pressed="true">Intenso</button>
+            <button type="button" data-style="tranquilo" aria-pressed="false">Tranquilo</button>
+            <button type="button" data-style="divertido" aria-pressed="false">Divertido</button>
+          </div>
+          <button type="button" id="edit-nombre">Cambiar nombre</button>
+        </div>
+      </figure>
+    </div>
+  </section>
+
   <section id="rutina">
     <div class="wrap">
       <div class="section-head reveal">
@@ -77,6 +99,83 @@
           <p>La misma programación para hombres y mujeres, tal como está en el documento del gym. Las pausas entre series son una sugerencia de trabajo; no vienen escritas en esa rutina.</p>
         </div>
       </div>
+
+      <div class="train-tools" id="entreno">
+        <div class="train-card">
+          <h3>Modo guiado</h3>
+          <div class="train-bar">
+            <button class="btn btn-gold" type="button" id="start-guided">Entrenar hoy</button>
+            <button class="btn btn-ghost" type="button" id="close-day">Cerrar el día</button>
+            <p id="train-progress">—</p>
+          </div>
+          <p class="muted" style="margin:12px 0 0;font-size:.88rem">Toca «Terminé la serie» al cerrar cada serie: se marca sola y arranca el descanso. Cuando termines el ejercicio, pasas al siguiente. Al cerrar el día, suma la racha.</p>
+        </div>
+        <div class="timer-card" id="cronometro">
+          <h3>Descanso y reloj</h3>
+          <div class="timer-face">
+            <div class="ring-wrap" aria-hidden="true">
+              <svg viewBox="0 0 108 108">
+                <circle class="bg" cx="54" cy="54" r="46"></circle>
+                <circle class="fg" id="rest-ring-fg" cx="54" cy="54" r="46"></circle>
+              </svg>
+            </div>
+            <div>
+              <div class="rest-readout" id="rest-time">1:00</div>
+              <div class="chrono-readout">Sesión <span id="chrono-time">0:00</span></div>
+            </div>
+          </div>
+          <div class="timer-presets">
+            <button class="chip" type="button" data-rest="30">30 s</button>
+            <button class="chip" type="button" data-rest="60">60 s</button>
+            <button class="chip" type="button" data-rest="90">90 s</button>
+            <button class="chip" type="button" data-rest="120">120 s</button>
+            <button class="chip" type="button" id="rest-toggle">Seguir</button>
+            <button class="chip" type="button" id="rest-skip">Saltar</button>
+          </div>
+          <div class="search-row timer-custom">
+            <input id="rest-custom" type="number" min="5" max="600" placeholder="Segundos" aria-label="Descanso personalizado">
+            <button class="chip" type="button" id="rest-custom-go">Poner</button>
+            <button class="chip" type="button" id="chrono-toggle">Iniciar reloj</button>
+            <button class="chip" type="button" id="chrono-reset">Reiniciar</button>
+          </div>
+        </div>
+      </div>
+      <div class="music-card" id="musica" style="margin-bottom:28px">
+        <h3>Música para el piso</h3>
+        <p class="muted" style="margin:0 0 12px;font-size:.9rem">Sube tus propias pistas o busca música legal y gratuita en Audius, por género o por nombre. No hace falta cuenta.</p>
+        <div class="genre-row" aria-label="Géneros">
+          <button type="button" data-genre="reggaeton">Reguetón</button>
+          <button type="button" data-genre="latin">Latino</button>
+          <button type="button" data-genre="electronic workout">Electrónica</button>
+          <button type="button" data-genre="hip hop">Hip-Hop</button>
+          <button type="button" data-genre="rock">Rock</button>
+          <button type="button" data-genre="pop">Pop</button>
+          <button type="button" data-genre="jazz">Jazz</button>
+          <button type="button" data-genre="workout motivation">Workout</button>
+        </div>
+        <form class="search-row" id="music-search-form">
+          <input id="music-q" type="search" placeholder="Buscar canción, artista o estilo" aria-label="Buscar música">
+          <button class="btn btn-gold" type="submit">Buscar</button>
+          <label class="btn btn-ghost file-btn">Subir audios
+            <input id="music-files" type="file" accept="audio/mpeg,audio/mp4,audio/aac,audio/wav,audio/ogg,audio/*" multiple>
+          </label>
+        </form>
+        <div class="player-now"><strong id="now-title">Sin pista</strong><span id="now-artist">Elige un archivo o un resultado de Audius</span></div>
+        <div class="seek-row">
+          <span id="seek-lab">0:00 / 0:00</span>
+          <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Progreso">
+        </div>
+        <div class="player-ctrls">
+          <button class="chip" type="button" id="play-prev">Anterior</button>
+          <button class="btn btn-gold" type="button" id="play-toggle">Reproducir</button>
+          <button class="chip" type="button" id="play-next">Siguiente</button>
+          <label class="muted" style="display:flex;align-items:center;gap:8px;font-size:.8rem">Volumen <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volumen"></label>
+        </div>
+        <div id="music-results"></div>
+        <div id="playlist"></div>
+        <p class="audius-credit">La búsqueda en línea usa la API oficial de <a href="https://audius.co" target="_blank" rel="noopener noreferrer">Audius</a>, un catálogo que los artistas publican para su escucha legal y gratuita. Cada pista se acredita con su título y artista.</p>
+      </div>
+
       <div class="days" role="tablist" aria-label="Días de la rutina"><button class="day-tab" data-day="lunes" aria-selected="false">Lunes</button><button class="day-tab" data-day="martes" aria-selected="false">Martes</button><button class="day-tab" data-day="miercoles" aria-selected="false">Miércoles</button><button class="day-tab" data-day="jueves" aria-selected="false">Jueves</button><button class="day-tab" data-day="viernes" aria-selected="false">Viernes</button></div>
       
     <div class="day-panel" id="dia-lunes">
@@ -85,181 +184,111 @@
         <span class="tag">7 ejercicios</span>
       </div>
       <div class="ex-list">
-    <article class="ex" id="ej-sentadilla">
+    <article class="ex" id="ej-sentadilla" data-ex="sentadilla" data-open-ex="sentadilla">
       <img src="img/card-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="224" height="272">
       <div>
-        <h3>Sentadilla con barra libre o péndulo</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="sentadilla">Sentadilla con barra libre o péndulo</button></h3>
         <p class="task">1 serie de aproximación y 4 series de 10 repeticiones, con carga progresiva</p>
         <p class="meta">Rack de sentadilla · PF-12 · Pausa 90 a 120 s (sugerida)</p>
+        <div class="set-row" data-sets="sentadilla"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-sentadilla" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="sentadilla">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="sentadilla">Terminé la serie</button>
         <a class="chip" href="#maq-PF-12">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-sentadilla">
-      <div class="detail-grid">
-        <img src="img/maq-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-12 · Rack de sentadilla</p>
-          <h4>Técnica</h4>
-          <ol><li>Coloca la barra alta sobre los hombros, agárrala a los lados y baja del rack con los pies al ancho de hombros.</li><li>Baja flexionando las caderas hacia atrás y las rodillas hacia adelante, con la espalda recta y las rodillas en la misma dirección que los pies.</li><li>Desciende hasta que los muslos queden un poco más abajo de la paralela al piso. Extiende rodillas y caderas hasta quedar de pie, y repite.</li></ol>
-          <p class="tech-note">También puedes hacerla en la hack squat MoviFIT (PF-38) si trabajas el péndulo o la sentadilla en máquina.</p><p class="tech-note">Mantén la cabeza al frente, los pies planos y el peso repartido entre la punta y el talón. Abajo, el pliegue de la cadera debe quedar más bajo que la rótula.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/BBSquat" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Squat</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-hacka">
+    <div class="detail" id="det-sentadilla" hidden></div>
+    <article class="ex" id="ej-hacka" data-ex="hacka" data-open-ex="hacka">
       <img src="img/card-PF-06.webp" alt="Hacka a 45 grados" loading="lazy" width="224" height="272">
       <div>
-        <h3>Hacka a 45 grados</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="hacka">Hacka a 45 grados</button></h3>
         <p class="task">4 series de 12 repeticiones</p>
         <p class="meta">Hacka a 45 grados · PF-06 · Pausa 90 a 120 s (sugerida)</p>
+        <div class="set-row" data-sets="hacka"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-hacka" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="hacka">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="hacka">Terminé la serie</button>
         <a class="chip" href="#maq-PF-06">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-hacka">
-      <div class="detail-grid">
-        <img src="img/maq-PF-06.webp" alt="Hacka a 45 grados" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-06 · Hacka a 45 grados</p>
-          <h4>Técnica</h4>
-          <ol><li>Apoya la espalda en el respaldo, con los hombros bajo las hombreras. Pon los pies en la plataforma un poco más arriba de la base del trineo. Extiende caderas y rodillas y suelta los seguros.</li><li>Baja el trineo flexionando caderas y rodillas hasta quedar justo antes de la flexión completa. Súbelo extendiendo rodillas y caderas. Repite.</li></ol>
-          <p class="tech-note">También está la hack squat MoviFIT (PF-38).</p><p class="tech-note">Vuelve a enganchar el seguro arriba antes de bajarte. Si la cadera se despega del respaldo abajo, no bajes tanto. Las rodillas siguen la línea de los pies. No levantes los talones: empuja con talón y antepié. Pies más altos enfatizan el glúteo; más bajos, el cuádriceps.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/SLHackSquat" target="_blank" rel="noopener noreferrer">ExRx.net — Sled Hack Squat</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-zancadas">
+    <div class="detail" id="det-hacka" hidden></div>
+    <article class="ex" id="ej-zancadas" data-ex="zancadas" data-open-ex="zancadas">
       <img src="img/card-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="224" height="272">
       <div>
-        <h3>Zancadas</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="zancadas">Zancadas</button></h3>
         <p class="task">4 series de 15 repeticiones por pierna</p>
         <p class="meta">Rack de sentadilla · PF-12 · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="zancadas"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-zancadas" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="zancadas">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="zancadas">Terminé la serie</button>
         <a class="chip" href="#maq-PF-12">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-zancadas">
-      <div class="detail-grid">
-        <img src="img/maq-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-12 · Rack de sentadilla</p>
-          <h4>Técnica</h4>
-          <ol><li>Coloca la barra sobre los hombros (o usa el peso que indiquen en el gym) y parte de pie.</li><li>Da un paso adelante, aterriza primero el talón y luego el antepié. Baja flexionando la rodilla y la cadera de adelante hasta que la rodilla de atrás casi toque el piso.</li><li>Vuelve a la posición inicial extendiendo con fuerza la cadera y la rodilla de la pierna delantera. Alterna la pierna.</li></ol>
-          <p class="tech-note">Mantén el torso erguido. La rodilla de adelante apunta en la misma dirección que el pie. Un paso largo enfatiza el glúteo; uno corto, el cuádriceps.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/BBLunge" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Lunge</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-prensa">
+    <div class="detail" id="det-zancadas" hidden></div>
+    <article class="ex" id="ej-prensa" data-ex="prensa" data-open-ex="prensa">
       <img src="img/card-PF-04.webp" alt="Prensa a 45 grados" loading="lazy" width="224" height="272">
       <div>
-        <h3>Prensa</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="prensa">Prensa</button></h3>
         <p class="task">4 series de 20 repeticiones</p>
         <p class="meta">Prensa a 45 grados · PF-04 · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="prensa"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-prensa" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="prensa">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="prensa">Terminé la serie</button>
         <a class="chip" href="#maq-PF-04">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-prensa">
-      <div class="detail-grid">
-        <img src="img/maq-PF-04.webp" alt="Prensa a 45 grados" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-04 · Prensa a 45 grados</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate con la espalda en el respaldo, pon los pies en la plataforma, extiende caderas y rodillas, suelta el seguro y sujeta las agarraderas.</li><li>Baja la plataforma flexionando caderas y rodillas hasta flexionar bien la cadera. Vuelve extendiendo rodillas y caderas. Repite.</li></ol>
-          <p class="tech-note">Ajusta el seguro y el respaldo para un recorrido amplio sin forzar que la cadera se doble en la cintura. Rodillas en línea con los pies. No despegues los talones. Pies más altos enfatizan el glúteo; más bajos, el cuádriceps.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/LV45LegPress" target="_blank" rel="noopener noreferrer">ExRx.net — Lever 45° Leg Press</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-extension">
+    <div class="detail" id="det-prensa" hidden></div>
+    <article class="ex" id="ej-extension" data-ex="extension" data-open-ex="extension">
       <img src="img/card-PF-13.webp" alt="Extensión de cuádriceps" loading="lazy" width="224" height="272">
       <div>
-        <h3>Extensión de cuádriceps</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="extension">Extensión de cuádriceps</button></h3>
         <p class="task">4 series de 12 repeticiones con cada pierna</p>
         <p class="meta">Extensión de cuádriceps · PF-13 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="extension"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-extension" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="extension">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="extension">Terminé la serie</button>
         <a class="chip" href="#maq-PF-13">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-extension">
-      <div class="detail-grid">
-        <img src="img/maq-PF-13.webp" alt="Extensión de cuádriceps" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-13 · Extensión de cuádriceps</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate con la espalda en el respaldo. Coloca la parte delantera de los tobillos bajo el rodillo y sujeta las agarraderas.</li><li>Extiende las rodillas. Regresa hasta flexionarlas de nuevo. Si el trabajo es por pierna, completa la serie de un lado y luego del otro.</li></ol>
-          <p class="tech-note">También puedes usar la máquina combinada negra y amarilla (PF-32).</p><p class="tech-note">La rutina del gym pide el trabajo de forma unilateral (cada pierna).</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/LVLegExtension" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Leg Extension</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-aductor">
+    <div class="detail" id="det-extension" hidden></div>
+    <article class="ex" id="ej-aductor" data-ex="aductor" data-open-ex="aductor">
       <img src="img/card-PF-01.webp" alt="Abductor / aductor" loading="lazy" width="224" height="272">
       <div>
-        <h3>Aductor en máquina</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="aductor">Aductor en máquina</button></h3>
         <p class="task">4 series de 25 repeticiones</p>
         <p class="meta">Abductor / aductor · PF-01 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="aductor"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-aductor" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="aductor">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="aductor">Terminé la serie</button>
         <a class="chip" href="#maq-PF-01">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-aductor">
-      <div class="detail-grid">
-        <img src="img/maq-PF-01.webp" alt="Abductor / aductor" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-01 · Abductor / aductor</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate con las piernas por fuera de los apoyos centrales. Si hay barra para los talones, úsala. Abre el seguro, coloca las piernas en una apertura cómoda y vuelve a bloquearlo. Recuéstate y sujeta las barras laterales.</li><li>Cierra las piernas contra la resistencia y regresa de forma controlada. Repite.</li></ol>
-          <p class="tech-note">En la máquina combo de Planeta Fitness, asegúrate de colocar los apoyos en modo cierre (aductor), no apertura.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/HipAdductors/LVSeatedHipAdduction" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Seated Hip Adduction</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-pantorrilla">
+    <div class="detail" id="det-aductor" hidden></div>
+    <article class="ex" id="ej-pantorrilla" data-ex="pantorrilla" data-open-ex="pantorrilla">
       <img src="img/card-PF-03.webp" alt="Pantorrilla sentado" loading="lazy" width="224" height="272">
       <div>
-        <h3>Pantorrilla</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="pantorrilla">Pantorrilla</button></h3>
         <p class="task">4 series de 35 repeticiones</p>
         <p class="meta">Pantorrilla sentado · PF-03 · Pausa 45 a 60 s (sugerida)</p>
+        <div class="set-row" data-sets="pantorrilla"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-pantorrilla" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="pantorrilla">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="pantorrilla">Terminé la serie</button>
         <a class="chip" href="#maq-PF-03">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-pantorrilla">
-      <div class="detail-grid">
-        <img src="img/maq-PF-03.webp" alt="Pantorrilla sentado" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-03 · Pantorrilla sentado</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate frente a la palanca. Pon las puntas de los pies en la plataforma, con los talones fuera. Coloca la parte baja de los muslos bajo las almohadillas. Sujeta las agarraderas, sube un poco los talones y suelta el seguro.</li><li>Baja los talones hasta estirar las pantorrillas. Súbelos extendiendo los tobillos lo más alto que puedas. Repite.</li></ol>
-          <p class="tech-note">Con las rodillas muy flexionadas el trabajo recae sobre todo en el sóleo.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Soleus/LVSeatedCalfRaiseH" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Seated Calf Raise</a></p>
-        </div>
-      </div>
-    </div></div>
+    <div class="detail" id="det-pantorrilla" hidden></div></div>
     </div>
     <div class="day-panel" id="dia-martes">
       <div class="day-title">
@@ -267,181 +296,111 @@
         <span class="tag">7 ejercicios</span>
       </div>
       <div class="ex-list">
-    <article class="ex" id="ej-remo-smith">
+    <article class="ex" id="ej-remo-smith" data-ex="remo-smith" data-open-ex="remo-smith">
       <img src="img/card-PF-18.webp" alt="Máquina Smith" loading="lazy" width="224" height="272">
       <div>
-        <h3>Remo en barra Smith</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="remo-smith">Remo en barra Smith</button></h3>
         <p class="task">4 series de 10 repeticiones, controlado</p>
         <p class="meta">Máquina Smith · PF-18 · Pausa 90 s (sugerida)</p>
+        <div class="set-row" data-sets="remo-smith"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-remo-smith" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="remo-smith">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="remo-smith">Terminé la serie</button>
         <a class="chip" href="#maq-PF-18">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-remo-smith">
-      <div class="detail-grid">
-        <img src="img/maq-PF-18.webp" alt="Máquina Smith" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-18 · Máquina Smith</p>
-          <h4>Técnica</h4>
-          <ol><li>Flexiona un poco las rodillas e inclínate sobre la barra con la espalda recta. Agárrala con un agarre prono, más abierto que los hombros. Gira la barra para desengancharla.</li><li>Lleva la barra hacia la parte alta de la cintura. Regresa hasta estirar los brazos y dejar que los hombros se estiren hacia abajo. Repite.</li></ol>
-          <p class="tech-note">El torso puede quedar casi horizontal. Flexiona las rodillas para no redondear la lumbar. Si la espalda se curva por los isquiotibiales, flexiona más las rodillas o no te inclines tanto.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/BackGeneral/SMBentOverRow" target="_blank" rel="noopener noreferrer">ExRx.net — Smith Bent-over Row</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-remo-uni">
+    <div class="detail" id="det-remo-smith" hidden></div>
+    <article class="ex" id="ej-remo-uni" data-ex="remo-uni" data-open-ex="remo-uni">
       <img src="img/card-PF-08.webp" alt="Polea cruzada" loading="lazy" width="224" height="272">
       <div>
-        <h3>Remo unilateral en máquina</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="remo-uni">Remo unilateral en máquina</button></h3>
         <p class="task">4 series de 12 repeticiones con cada brazo</p>
         <p class="meta">Polea cruzada · PF-08 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="remo-uni"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-remo-uni" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="remo-uni">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="remo-uni">Terminé la serie</button>
         <a class="chip" href="#maq-PF-08">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-remo-uni">
-      <div class="detail-grid">
-        <img src="img/maq-PF-08.webp" alt="Polea cruzada" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-08 · Polea cruzada</p>
-          <h4>Técnica</h4>
-          <ol><li>Apoya la rodilla y la mano del lado de apoyo en el banco (o sujeta la torre de la polea). El pie de la pierna libre queda un poco atrás y al lado. Toma el mango o la mancuerna.</li><li>Lleva el peso hacia el costado hasta que toque las costillas o el brazo quede un poco más allá de la horizontal. Baja hasta estirar el brazo y estirar el hombro hacia abajo. Termina el lado y cambia.</li></ol>
-          <p class="tech-note">También en la estación multifuncional MoviFIT (PF-29), a un brazo, o con mancuerna apoyado en el banco ajustable (PF-25A).</p><p class="tech-note">Deja que la escápula se mueva, pero no gires el tronco para empujar el peso. El torso debe quedar cerca de la horizontal.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/BackGeneral/DBBentOverRow" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Bent-over Row</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-jalon">
+    <div class="detail" id="det-remo-uni" hidden></div>
+    <article class="ex" id="ej-jalon" data-ex="jalon" data-open-ex="jalon">
       <img src="img/card-PF-19.webp" alt="Jalón al pecho" loading="lazy" width="224" height="272">
       <div>
-        <h3>Jalón de barra al pecho</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="jalon">Jalón de barra al pecho</button></h3>
         <p class="task">4 series de 15 repeticiones, con agarre amplio</p>
         <p class="meta">Jalón al pecho · PF-19 · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="jalon"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-jalon" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="jalon">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="jalon">Terminé la serie</button>
         <a class="chip" href="#maq-PF-19">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-jalon">
-      <div class="detail-grid">
-        <img src="img/maq-PF-19.webp" alt="Jalón al pecho" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-19 · Jalón al pecho</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate y ajusta el rodillo de los muslos para quedar bien anclado. Activa el abdomen y evita arquear la lumbar. Agarra la barra con ambas manos. Con los brazos estirados, baja y junta un poco las escápulas. Inclínate apenas hacia atrás (no más de 30 grados), con la cabeza alineada con la columna.</li><li>Exhala y empieza el jalón bajando primero las escápulas; luego lleva la barra hacia la parte alta o media del pecho, con los codos hacia el piso y cerca del torso. No te eches más atrás durante el tiro.</li><li>Para cuando la barra se acerca al pecho, o cuando los codos dejan de bajar y empiezan a ir hacia atrás. Haz una pausa breve y sube de forma lenta hasta estirar los codos.</li></ol>
-          <p class="tech-note">La rutina pide agarre amplio. Evita seguir jalando cuando los codos ya van hacia atrás: eso carga de más el hombro.</p>
-          <p class="source">Fuente: <a href="https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/" target="_blank" rel="noopener noreferrer">ACE Fitness — Seated Lat Pulldown</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-laterales">
+    <div class="detail" id="det-jalon" hidden></div>
+    <article class="ex" id="ej-laterales" data-ex="laterales" data-open-ex="laterales">
       <img src="img/card-PF-08.webp" alt="Polea cruzada" loading="lazy" width="224" height="272">
       <div>
-        <h3>Vuelos laterales con mancuerna o en polea</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="laterales">Vuelos laterales con mancuerna o en polea</button></h3>
         <p class="task">4 series de 10 repeticiones</p>
         <p class="meta">Polea cruzada · PF-08 · Pausa 60 s (sugerida)</p>
+        <div class="set-row" data-sets="laterales"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-laterales" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="laterales">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="laterales">Terminé la serie</button>
         <a class="chip" href="#maq-PF-08">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-laterales">
-      <div class="detail-grid">
-        <img src="img/maq-PF-08.webp" alt="Polea cruzada" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-08 · Polea cruzada</p>
-          <h4>Técnica</h4>
-          <ol><li>Toma las mancuernas (o el mango de la polea) delante de los muslos, con los codos un poco flexionados. Inclina ligeramente el torso hacia adelante.</li><li>Eleva los brazos hacia los lados hasta que los brazos queden un poco por encima de la horizontal. Baja y repite.</li></ol>
-          <p class="tech-note">Si usas mancuernas, tómalas del área de peso libre. La polea cruzada (PF-08) permite hacerlo a un brazo.</p><p class="tech-note">Puedes mantener el codo un poco flexionado. Evita subir los agarres por delante de los hombros; el movimiento es hacia los lados.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/DeltoidLateral/DBLateralRaise" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Lateral Raise</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-copa">
+    <div class="detail" id="det-laterales" hidden></div>
+    <article class="ex" id="ej-copa" data-ex="copa" data-open-ex="copa">
       <img src="img/card-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="224" height="272">
       <div>
-        <h3>Copa (extensión de tríceps)</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="copa">Copa (extensión de tríceps)</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Banco ajustable · PF-25A · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="copa"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-copa" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="copa">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="copa">Terminé la serie</button>
         <a class="chip" href="#maq-PF-25A">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-copa">
-      <div class="detail-grid">
-        <img src="img/maq-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-25A · Banco ajustable</p>
-          <h4>Técnica</h4>
-          <ol><li>Coloca una mancuerna sobre la cabeza, con ambas manos bajo el disco interior (agarre en forma de corazón).</li><li>Con los codos arriba, baja el antebrazo detrás del brazo flexionando los codos. Flexiona un poco las muñecas abajo para no golpear el cuello. Sube la mancuerna extendiendo los codos. Repite.</li></ol>
-          <p class="tech-note">Puedes hacerla sentado en el banco ajustable, con una mancuerna.</p><p class="tech-note">Acerca un poco las muñecas para que los codos no se abran en exceso. Un banco con respaldo ayuda, siempre que el respaldo no impida bajar del todo la mancuerna.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Triceps/DBTriExt" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Triceps Extension</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-lazo">
+    <div class="detail" id="det-copa" hidden></div>
+    <article class="ex" id="ej-lazo" data-ex="lazo" data-open-ex="lazo">
       <img src="img/card-PF-08.webp" alt="Polea cruzada" loading="lazy" width="224" height="272">
       <div>
-        <h3>Polea lazo para tríceps</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="lazo">Polea lazo para tríceps</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Polea cruzada · PF-08 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="lazo"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-lazo" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="lazo">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="lazo">Terminé la serie</button>
         <a class="chip" href="#maq-PF-08">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-lazo">
-      <div class="detail-grid">
-        <img src="img/maq-PF-08.webp" alt="Polea cruzada" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-08 · Polea cruzada</p>
-          <h4>Técnica</h4>
-          <ol><li>Ponte frente a la polea alta y sujeta el accesorio (cuerda o barra) con agarre prono, relativamente estrecho. Coloca los codos a los lados.</li><li>Extiende los brazos hacia abajo. Regresa hasta que el antebrazo se acerque al brazo. Repite.</li></ol>
-          <p class="tech-note">También en la estación MoviFIT (PF-29), con la cuerda de la polea alta.</p><p class="tech-note">El codo puede subir un poco arriba del movimiento. Quédate cerca del cable para que haya resistencia también en la parte alta.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Triceps/CBPushdown" target="_blank" rel="noopener noreferrer">ExRx.net — Cable Triceps Pushdown</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-abdomen">
+    <div class="detail" id="det-lazo" hidden></div>
+    <article class="ex" id="ej-abdomen" data-ex="abdomen" data-open-ex="abdomen">
       <img src="img/card-PF-33.webp" alt="Máquina de abdominales" loading="lazy" width="224" height="272">
       <div>
-        <h3>Abdomen</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="abdomen">Abdomen</button></h3>
         <p class="task">200 abdominales de tu preferencia</p>
         <p class="meta">Máquina de abdominales · PF-33 · Pausa Parte las 200 en bloques, por ejemplo 8 de 25, con pausas cortas.</p>
+        <div class="set-row" data-sets="abdomen"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-abdomen" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="abdomen">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="abdomen">Terminé la serie</button>
         <a class="chip" href="#maq-PF-33">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-abdomen">
-      <div class="detail-grid">
-        <img src="img/maq-PF-33.webp" alt="Máquina de abdominales" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-33 · Máquina de abdominales</p>
-          <h4>Técnica</h4>
-          <ol><li>Acuéstate boca arriba, con las piernas sobre un banco si lo usas, y las manos detrás del cuello o cruzadas.</li><li>Flexiona el tronco hacia arriba y regresa con control. Respira de forma constante y no tires del cuello.</li></ol>
-          <p class="tech-note">También puedes hacer elevaciones de rodillas o piernas en la estación PF-23, o crunches en el piso.</p><p class="tech-note">La rutina deja libre la variante. En el gym tienes máquina de abdominales (PF-33) y la estación de elevaciones (PF-23).</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/RectusAbdominis/BWCrunch" target="_blank" rel="noopener noreferrer">ExRx.net — Crunch</a></p>
-        </div>
-      </div>
-    </div></div>
+    <div class="detail" id="det-abdomen" hidden></div></div>
     </div>
     <div class="day-panel" id="dia-miercoles">
       <div class="day-title">
@@ -449,156 +408,96 @@
         <span class="tag">6 ejercicios</span>
       </div>
       <div class="ex-list">
-    <article class="ex" id="ej-sumo">
+    <article class="ex" id="ej-sumo" data-ex="sumo" data-open-ex="sumo">
       <img src="img/card-PF-07.webp" alt="Belt squat (sentadilla con cinturón)" loading="lazy" width="224" height="272">
       <div>
-        <h3>Sumo en máquina</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="sumo">Sumo en máquina</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Belt squat (sentadilla con cinturón) · PF-07 · Pausa 90 s (sugerida)</p>
+        <div class="set-row" data-sets="sumo"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-sumo" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="sumo">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="sumo">Terminé la serie</button>
         <a class="chip" href="#maq-PF-07">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-sumo">
-      <div class="detail-grid">
-        <img src="img/maq-PF-07.webp" alt="Belt squat (sentadilla con cinturón)" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-07 · Belt squat (sentadilla con cinturón)</p>
-          <h4>Técnica</h4>
-          <ol><li>Colócate en la belt squat, la Smith o la hacka con los pies más abiertos que en una sentadilla estándar, y las puntas un poco hacia afuera.</li><li>Baja flexionando caderas y rodillas, con la espalda recta y las rodillas en la misma dirección que los pies. Sube extendiendo rodillas y caderas.</li></ol>
-          <p class="tech-note">También en Smith (PF-18) o en la hacka (PF-06 / PF-38), con una postura más amplia que la sentadilla habitual.</p><p class="tech-note">La sentadilla de ExRx pide pies planos, peso entre talón y antepié, y que abajo el pliegue de la cadera quede más bajo que la rótula. En sumo, esa misma lógica se aplica con la base más ancha.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/BBSquat" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Squat</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-hacka-inv">
+    <div class="detail" id="det-sumo" hidden></div>
+    <article class="ex" id="ej-hacka-inv" data-ex="hacka-inv" data-open-ex="hacka-inv">
       <img src="img/card-PF-38.webp" alt="Hack squat MoviFIT" loading="lazy" width="224" height="272">
       <div>
-        <h3>Hacka inversa</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="hacka-inv">Hacka inversa</button></h3>
         <p class="task">4 series de 20 repeticiones</p>
         <p class="meta">Hack squat MoviFIT · PF-38 · Pausa 90 s (sugerida)</p>
+        <div class="set-row" data-sets="hacka-inv"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-hacka-inv" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="hacka-inv">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="hacka-inv">Terminé la serie</button>
         <a class="chip" href="#maq-PF-38">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-hacka-inv">
-      <div class="detail-grid">
-        <img src="img/maq-PF-38.webp" alt="Hack squat MoviFIT" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-38 · Hack squat MoviFIT</p>
-          <h4>Técnica</h4>
-          <ol><li>Colócate en la máquina de hack squat. Si haces la variante inversa, el pecho mira hacia el respaldo; los hombros o el pecho quedan contra el apoyo y los pies en la plataforma.</li><li>Baja flexionando caderas y rodillas, sin despegar el torso del apoyo y sin levantar los talones. Sube extendiendo rodillas y caderas. Engancha el seguro antes de bajarte.</li></ol>
-          <p class="tech-note">También en la hacka a 45 grados (PF-06), colocándote de frente al respaldo si la máquina lo permite.</p><p class="tech-note">Los criterios de la sled hack squat de ExRx se mantienen: rodillas en línea con los pies, talones apoyados, y no bajar tanto que la pelvis se separe del apoyo.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/SLHackSquat" target="_blank" rel="noopener noreferrer">ExRx.net — Sled Hack Squat</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-hip">
+    <div class="detail" id="det-hacka-inv" hidden></div>
+    <article class="ex" id="ej-hip" data-ex="hip" data-open-ex="hip">
       <img src="img/card-PF-02.webp" alt="Máquina de hip thrust" loading="lazy" width="224" height="272">
       <div>
-        <h3>Hip thrust</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="hip">Hip thrust</button></h3>
         <p class="task">4 series de 10 repeticiones, pesado</p>
         <p class="meta">Máquina de hip thrust · PF-02 · Pausa 90 a 120 s (sugerida)</p>
+        <div class="set-row" data-sets="hip"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-hip" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="hip">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="hip">Terminé la serie</button>
         <a class="chip" href="#maq-PF-02">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-hip">
-      <div class="detail-grid">
-        <img src="img/maq-PF-02.webp" alt="Máquina de hip thrust" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-02 · Máquina de hip thrust</p>
-          <h4>Técnica</h4>
-          <ol><li>En la máquina, apoya la espalda alta en el respaldo y coloca la carga sobre la cadera (con protector si usas barra).</li><li>Sube extendiendo las caderas hasta dejarlas alineadas. Baja y repite.</li></ol>
-          <p class="tech-note">El movimiento debe ocurrir en la cadera, con el tronco firme. Evita arquear el pecho hacia arriba y la inclinación anterior de la pelvis, porque eso hiperextiende la columna. En barra, ExRx recomienda no dejar que ruede hacia atrás arriba.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/GluteusMaximus/BBHipThrust" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Hip Thrust</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-bulgara">
+    <div class="detail" id="det-hip" hidden></div>
+    <article class="ex" id="ej-bulgara" data-ex="bulgara" data-open-ex="bulgara">
       <img src="img/card-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="224" height="272">
       <div>
-        <h3>Búlgara</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="bulgara">Búlgara</button></h3>
         <p class="task">4 series de 15 repeticiones con cada pierna</p>
         <p class="meta">Banco ajustable · PF-25A · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="bulgara"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-bulgara" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="bulgara">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="bulgara">Terminé la serie</button>
         <a class="chip" href="#maq-PF-25A">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-bulgara">
-      <div class="detail-grid">
-        <img src="img/maq-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-25A · Banco ajustable</p>
-          <h4>Técnica</h4>
-          <ol><li>Ponte de espaldas al banco. Lleva una pierna atrás y apoya el empeine en el banco.</li><li>Baja flexionando la rodilla y la cadera de la pierna de adelante hasta que la rodilla de atrás casi toque el piso. Vuelve extendiendo cadera y rodilla de la pierna delantera. Termina el lado y cambia.</li></ol>
-          <p class="tech-note">El pie de atrás se apoya en el banco ajustable; también puedes hacerlo junto al rack (PF-12).</p><p class="tech-note">El peso debe quedar en la pierna de adelante; la de atrás sirve sobre todo para el equilibrio. Mantén el torso relativamente erguido. La rodilla de adelante apunta en la misma dirección que el pie. ExRx también la llama Bulgarian squat.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Quadriceps/BWSingleLegSplitSquat" target="_blank" rel="noopener noreferrer">ExRx.net — Bodyweight Single Leg Split Squat</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-patada">
+    <div class="detail" id="det-bulgara" hidden></div>
+    <article class="ex" id="ej-patada" data-ex="patada" data-open-ex="patada">
       <img src="img/card-PF-28.webp" alt="Patada de glúteo de pie" loading="lazy" width="224" height="272">
       <div>
-        <h3>Patada de glúteo en polea o máquina</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="patada">Patada de glúteo en polea o máquina</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Patada de glúteo de pie · PF-28 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="patada"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-patada" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="patada">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="patada">Terminé la serie</button>
         <a class="chip" href="#maq-PF-28">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-patada">
-      <div class="detail-grid">
-        <img src="img/maq-PF-28.webp" alt="Patada de glúteo de pie" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-28 · Patada de glúteo de pie</p>
-          <h4>Técnica</h4>
-          <ol><li>En la máquina de pie: colócate de lado, sujeta el apoyo y coloca la pierna de trabajo en el rodillo, de pie sobre la otra.</li><li>Extiende la cadera para bajar o empujar la palanca. Regresa hasta que la rodilla quede más alta que la cadera. Termina el lado y cambia.</li><li>Si usas polea: pon la tobillera en la polea baja, sujétate, da un paso atrás con la pierna de apoyo y, con la pierna de trabajo casi estirada, llévala atrás extendiendo la cadera.</li></ol>
-          <p class="tech-note">También en la máquina de pecho apoyado (PF-40) o en la polea baja (PF-08 / PF-29), con tobillera.</p><p class="tech-note">En polea, ExRx también la llama straight leg kickback. El tronco se queda estable; no arquees la lumbar para alargar el recorrido.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/GluteusMaximus/LVStandingHipExtension" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Standing Hip Extension y Cable Standing Hip Extension</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-abductor">
+    <div class="detail" id="det-patada" hidden></div>
+    <article class="ex" id="ej-abductor" data-ex="abductor" data-open-ex="abductor">
       <img src="img/card-PF-01.webp" alt="Abductor / aductor" loading="lazy" width="224" height="272">
       <div>
-        <h3>Abductor</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="abductor">Abductor</button></h3>
         <p class="task">4 series de 25 repeticiones</p>
         <p class="meta">Abductor / aductor · PF-01 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="abductor"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-abductor" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="abductor">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="abductor">Terminé la serie</button>
         <a class="chip" href="#maq-PF-01">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-abductor">
-      <div class="detail-grid">
-        <img src="img/maq-PF-01.webp" alt="Abductor / aductor" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-01 · Abductor / aductor</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate con las piernas por dentro de los apoyos laterales. Si hay barras para los talones, úsalas. Suelta el seguro, junta las piernas en la posición inicial y vuelve a bloquear. Recuéstate y sujeta las barras.</li><li>Abre las piernas lo más que puedas de forma controlada. Regresa y repite.</li></ol>
-          <p class="tech-note">ExRx recomienda subirse con los apoyos abiertos y usar la palanca para juntarlos al empezar, sobre todo si te resulta incómodo entrar con ellos cerrados.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/HipAbductor/LVSeatedHipAbduction" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Seated Hip Abduction</a></p>
-        </div>
-      </div>
-    </div></div>
+    <div class="detail" id="det-abductor" hidden></div></div>
     </div>
     <div class="day-panel" id="dia-jueves">
       <div class="day-title">
@@ -606,181 +505,111 @@
         <span class="tag">7 ejercicios</span>
       </div>
       <div class="ex-list">
-    <article class="ex" id="ej-flexiones">
+    <article class="ex" id="ej-flexiones" data-ex="flexiones" data-open-ex="flexiones">
       <img src="img/card-PF-23.webp" alt="Fondos, dominadas y elevaciones" loading="lazy" width="224" height="272">
       <div>
-        <h3>Flexiones</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="flexiones">Flexiones</button></h3>
         <p class="task">El documento de la rutina no indicó series ni repeticiones. Trabaja 3 o 4 series cerca del fallo técnico, con buena forma.</p>
         <p class="meta">Fondos, dominadas y elevaciones · PF-23 · Pausa 60 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="flexiones"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-flexiones" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="flexiones">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="flexiones">Terminé la serie</button>
         <a class="chip" href="#maq-PF-23">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-flexiones">
-      <div class="detail-grid">
-        <img src="img/maq-PF-23.webp" alt="Fondos, dominadas y elevaciones" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-23 · Fondos, dominadas y elevaciones</p>
-          <h4>Técnica</h4>
-          <ol><li>Acuéstate boca abajo, con las puntas de los pies en el piso y las manos un poco más abiertas que los hombros. Empuja el cuerpo hacia arriba hasta dejar brazos y cuerpo extendidos, con el tronco firme.</li><li>Baja el cuerpo flexionando los brazos hasta que el pecho quede cerca del piso, o al menos hasta que el hombro baje a la altura del codo. Extiende los brazos y repite.</li></ol>
-          <p class="tech-note">En el piso del gym, o con los pies o las manos elevados si necesitas más o menos dificultad.</p><p class="tech-note">Mantén el cuerpo rígido y estable: abdomen y lumbar firmes, sin dejar caer la cadera ni hundir la cintura.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/PectoralSternal/BWPushup" target="_blank" rel="noopener noreferrer">ExRx.net — Push-up</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-banco">
+    <div class="detail" id="det-flexiones" hidden></div>
+    <article class="ex" id="ej-banco" data-ex="banco" data-open-ex="banco">
       <img src="img/card-PF-21.webp" alt="Banco plano con rack" loading="lazy" width="224" height="272">
       <div>
-        <h3>Banco plano</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="banco">Banco plano</button></h3>
         <p class="task">4 series de 12 repeticiones</p>
         <p class="meta">Banco plano con rack · PF-21 · Pausa 90 a 120 s (sugerida)</p>
+        <div class="set-row" data-sets="banco"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-banco" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="banco">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="banco">Terminé la serie</button>
         <a class="chip" href="#maq-PF-21">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-banco">
-      <div class="detail-grid">
-        <img src="img/maq-PF-21.webp" alt="Banco plano con rack" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-21 · Banco plano con rack</p>
-          <h4>Técnica</h4>
-          <ol><li>Acuéstate en el banco. Saca la barra del rack sobre la parte alta del pecho, con los brazos estirados.</li><li>Baja la barra hasta el pecho. Empuja hacia arriba hasta estirar los brazos. Repite.</li></ol>
-          <p class="tech-note">Agarre un poco más abierto que los hombros, según tu movilidad. Controla la bajada; no rebotes la barra en el pecho.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/PectoralSternal/BBBenchPress" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Bench Press</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-militar">
+    <div class="detail" id="det-banco" hidden></div>
+    <article class="ex" id="ej-militar" data-ex="militar" data-open-ex="militar">
       <img src="img/card-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="224" height="272">
       <div>
-        <h3>Press militar con mancuernas</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="militar">Press militar con mancuernas</button></h3>
         <p class="task">4 series de 12 repeticiones</p>
         <p class="meta">Banco ajustable · PF-25A · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="militar"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-militar" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="militar">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="militar">Terminé la serie</button>
         <a class="chip" href="#maq-PF-25A">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-militar">
-      <div class="detail-grid">
-        <img src="img/maq-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-25A · Banco ajustable</p>
-          <h4>Técnica</h4>
-          <ol><li>Coloca las mancuernas a cada lado de los hombros, con los codos un poco más bajos que las muñecas.</li><li>Empuja las mancuernas hacia arriba hasta estirar los brazos. Baja hasta la posición inicial y repite.</li></ol>
-          <p class="tech-note">Siéntate en el banco ajustable, con respaldo si lo prefieres.</p><p class="tech-note">Puedes hacerlo sentado para mayor estabilidad. Evita arquear en exceso la lumbar al empujar.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/DeltoidAnterior/DBShoulderPress" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Shoulder Press</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-frontal">
+    <div class="detail" id="det-militar" hidden></div>
+    <article class="ex" id="ej-frontal" data-ex="frontal" data-open-ex="frontal">
       <img src="img/card-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="224" height="272">
       <div>
-        <h3>Elevación frontal con mancuerna</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="frontal">Elevación frontal con mancuerna</button></h3>
         <p class="task">4 series de 12 repeticiones</p>
         <p class="meta">Banco ajustable · PF-25A · Pausa 60 s (sugerida)</p>
+        <div class="set-row" data-sets="frontal"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-frontal" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="frontal">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="frontal">Terminé la serie</button>
         <a class="chip" href="#maq-PF-25A">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-frontal">
-      <div class="detail-grid">
-        <img src="img/maq-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-25A · Banco ajustable</p>
-          <h4>Técnica</h4>
-          <ol><li>Toma las mancuernas y déjalas delante de los muslos, con los codos estirados o un poco flexionados.</li><li>Súbelas al frente y hacia arriba hasta que los brazos queden por encima de la horizontal. Baja y repite.</li></ol>
-          <p class="tech-note">ExRx indica limitar la altura a la que alcances justo antes de sentir tirantez en la cápsula del hombro, o un poco por encima de la horizontal.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/DeltoidAnterior/DBFrontRaise" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Front Raise</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-predicador">
+    <div class="detail" id="det-frontal" hidden></div>
+    <article class="ex" id="ej-predicador" data-ex="predicador" data-open-ex="predicador">
       <img src="img/card-PF-31.webp" alt="Banco predicador" loading="lazy" width="224" height="272">
       <div>
-        <h3>Predicador</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="predicador">Predicador</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Banco predicador · PF-31 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="predicador"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-predicador" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="predicador">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="predicador">Terminé la serie</button>
         <a class="chip" href="#maq-PF-31">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-predicador">
-      <div class="detail-grid">
-        <img src="img/maq-PF-31.webp" alt="Banco predicador" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-31 · Banco predicador</p>
-          <h4>Técnica</h4>
-          <ol><li>Siéntate en el banco predicador y apoya la parte de atrás de los brazos en la almohadilla. Agarra la barra con agarre supino, al ancho de hombros.</li><li>Sube la barra hasta que los antebrazos queden verticales. Bájala hasta estirar por completo los brazos. Repite.</li></ol>
-          <p class="tech-note">También en la máquina de predicador (PF-37).</p><p class="tech-note">Ajusta el asiento para que la axila quede cerca del borde superior de la almohadilla. La parte de atrás del brazo no debe despegarse del apoyo.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Brachialis/BBPreacherCurl" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Preacher Curl (Scott Curl)</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-curl">
+    <div class="detail" id="det-predicador" hidden></div>
+    <article class="ex" id="ej-curl" data-ex="curl" data-open-ex="curl">
       <img src="img/card-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="224" height="272">
       <div>
-        <h3>Curl de bíceps con mancuerna</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="curl">Curl de bíceps con mancuerna</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Banco ajustable · PF-25A · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="curl"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-curl" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="curl">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="curl">Terminé la serie</button>
         <a class="chip" href="#maq-PF-25A">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-curl">
-      <div class="detail-grid">
-        <img src="img/maq-PF-25A.webp" alt="Banco ajustable" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-25A · Banco ajustable</p>
-          <h4>Técnica</h4>
-          <ol><li>Parte con una mancuerna a cada lado, palmas hacia adentro y brazos estirados.</li><li>Con los codos a los lados, sube una mancuerna y gira el antebrazo hasta dejarlo vertical, con la palma hacia el hombro. Baja y repite con el otro brazo, alternando.</li></ol>
-          <p class="tech-note">También puedes hacer ambas a la vez. Cuando el codo está bien flexionado, puede adelantarse un poco, sin pasar de la vertical del antebrazo.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Biceps/DBCurl" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Curl</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-abdomen">
+    <div class="detail" id="det-curl" hidden></div>
+    <article class="ex" id="ej-abdomen" data-ex="abdomen" data-open-ex="abdomen">
       <img src="img/card-PF-33.webp" alt="Máquina de abdominales" loading="lazy" width="224" height="272">
       <div>
-        <h3>Abdomen</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="abdomen">Abdomen</button></h3>
         <p class="task">200 abdominales de tu preferencia</p>
         <p class="meta">Máquina de abdominales · PF-33 · Pausa Parte las 200 en bloques, por ejemplo 8 de 25, con pausas cortas.</p>
+        <div class="set-row" data-sets="abdomen"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-abdomen" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="abdomen">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="abdomen">Terminé la serie</button>
         <a class="chip" href="#maq-PF-33">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-abdomen">
-      <div class="detail-grid">
-        <img src="img/maq-PF-33.webp" alt="Máquina de abdominales" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-33 · Máquina de abdominales</p>
-          <h4>Técnica</h4>
-          <ol><li>Acuéstate boca arriba, con las piernas sobre un banco si lo usas, y las manos detrás del cuello o cruzadas.</li><li>Flexiona el tronco hacia arriba y regresa con control. Respira de forma constante y no tires del cuello.</li></ol>
-          <p class="tech-note">También puedes hacer elevaciones de rodillas o piernas en la estación PF-23, o crunches en el piso.</p><p class="tech-note">La rutina deja libre la variante. En el gym tienes máquina de abdominales (PF-33) y la estación de elevaciones (PF-23).</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/RectusAbdominis/BWCrunch" target="_blank" rel="noopener noreferrer">ExRx.net — Crunch</a></p>
-        </div>
-      </div>
-    </div></div>
+    <div class="detail" id="det-abdomen" hidden></div></div>
     </div>
     <div class="day-panel" id="dia-viernes">
       <div class="day-title">
@@ -788,131 +617,81 @@
         <span class="tag">5 ejercicios</span>
       </div>
       <div class="ex-list">
-    <article class="ex" id="ej-peso-muerto">
+    <article class="ex" id="ej-peso-muerto" data-ex="peso-muerto" data-open-ex="peso-muerto">
       <img src="img/card-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="224" height="272">
       <div>
-        <h3>Peso muerto con barra</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="peso-muerto">Peso muerto con barra</button></h3>
         <p class="task">4 series de 15 repeticiones</p>
         <p class="meta">Rack de sentadilla · PF-12 · Pausa 90 a 120 s (sugerida)</p>
+        <div class="set-row" data-sets="peso-muerto"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-peso-muerto" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="peso-muerto">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="peso-muerto">Terminé la serie</button>
         <a class="chip" href="#maq-PF-12">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-peso-muerto">
-      <div class="detail-grid">
-        <img src="img/maq-PF-12.webp" alt="Rack de sentadilla" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-12 · Rack de sentadilla</p>
-          <h4>Técnica</h4>
-          <ol><li>Con los pies bajo la barra, agáchate y agárrala al ancho de hombros, con la espalda lista y firme.</li><li>Extiende rodillas y caderas para levantar la barra hasta quedar de pie. Baja con control y repite.</li></ol>
-          <p class="tech-note">La barra debe subir cerca de las piernas. No redondees la lumbar. Si no estás seguro de la postura, pide a un entrenador que te mire la primera serie.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/GluteusMaximus/BBDeadlift" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Deadlift</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-femoral-ts">
+    <div class="detail" id="det-peso-muerto" hidden></div>
+    <article class="ex" id="ej-femoral-ts" data-ex="femoral-ts" data-open-ex="femoral-ts">
       <img src="img/card-PF-14.webp" alt="Femoral tumbado" loading="lazy" width="224" height="272">
       <div>
-        <h3>Femoral tumbado o sentado</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="femoral-ts">Femoral tumbado o sentado</button></h3>
         <p class="task">4 series de 20 repeticiones</p>
         <p class="meta">Femoral tumbado · PF-14 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="femoral-ts"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-femoral-ts" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="femoral-ts">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="femoral-ts">Terminé la serie</button>
         <a class="chip" href="#maq-PF-14">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-femoral-ts">
-      <div class="detail-grid">
-        <img src="img/maq-PF-14.webp" alt="Femoral tumbado" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-14 · Femoral tumbado</p>
-          <h4>Técnica</h4>
-          <ol><li>Tumbado: acuéstate boca abajo, con las rodillas justo más allá del borde del banco y los gemelos bajo el rodillo. Sujeta las agarraderas. Lleva el rodillo hacia la parte de atrás de los muslos flexionando las rodillas. Baja hasta estirar las rodillas.</li><li>Sentado: siéntate con la espalda en el respaldo, el rodillo detrás de los tobillos y el apoyo sobre los muslos. Flexiona las rodillas para llevar el rodillo hacia abajo o atrás, y regresa con control.</li></ol>
-          <p class="tech-note">El sentado está en la MoviFIT PF-41 o en la combinada PF-32.</p><p class="tech-note">En el tumbado, ExRx pide mantener el tronco en el banco para no hiperextender la lumbar.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Hamstrings/LVLyingLegCurl" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Lying Leg Curl y Lever Seated Leg Curl</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-femoral-pie">
+    <div class="detail" id="det-femoral-ts" hidden></div>
+    <article class="ex" id="ej-femoral-pie" data-ex="femoral-pie" data-open-ex="femoral-pie">
       <img src="img/card-PF-35.webp" alt="Femoral de pie" loading="lazy" width="224" height="272">
       <div>
-        <h3>Femoral de pie</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="femoral-pie">Femoral de pie</button></h3>
         <p class="task">4 series de 12 repeticiones por pierna</p>
         <p class="meta">Femoral de pie · PF-35 · Pausa 60 a 75 s (sugerida)</p>
+        <div class="set-row" data-sets="femoral-pie"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-femoral-pie" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="femoral-pie">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="femoral-pie">Terminé la serie</button>
         <a class="chip" href="#maq-PF-35">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-femoral-pie">
-      <div class="detail-grid">
-        <img src="img/maq-PF-35.webp" alt="Femoral de pie" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-35 · Femoral de pie</p>
-          <h4>Técnica</h4>
-          <ol><li>Colócate en la máquina con la pierna de trabajo entre los apoyos: el rodillo detrás de la pantorrilla y el apoyo delantero en la parte baja del muslo. Si hay agarraderas, sujétate. El peso queda en la pierna de apoyo; la de trabajo apenas despega el pie.</li><li>Lleva el rodillo hacia atrás del muslo flexionando la rodilla. Regresa hasta estirar la rodilla. Termina el lado y cambia.</li></ol>
-          <p class="tech-note">En algunas máquinas puedes inclinarte un poco hacia adelante. Una flexión dorsal del tobillo ayuda al gemelo a colaborar en la flexión de rodilla.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/Hamstrings/LVStandingLegCurl" target="_blank" rel="noopener noreferrer">ExRx.net — Lever Standing Leg Curl</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-hip-vie">
+    <div class="detail" id="det-femoral-pie" hidden></div>
+    <article class="ex" id="ej-hip-vie" data-ex="hip-vie" data-open-ex="hip-vie">
       <img src="img/card-PF-02.webp" alt="Máquina de hip thrust" loading="lazy" width="224" height="272">
       <div>
-        <h3>Hip thrust</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="hip-vie">Hip thrust</button></h3>
         <p class="task">4 series de 20 repeticiones</p>
         <p class="meta">Máquina de hip thrust · PF-02 · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="hip-vie"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-hip-vie" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="hip-vie">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="hip-vie">Terminé la serie</button>
         <a class="chip" href="#maq-PF-02">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-hip-vie">
-      <div class="detail-grid">
-        <img src="img/maq-PF-02.webp" alt="Máquina de hip thrust" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-02 · Máquina de hip thrust</p>
-          <h4>Técnica</h4>
-          <ol><li>En la máquina, apoya la espalda alta en el respaldo y coloca la carga sobre la cadera (con protector si usas barra).</li><li>Sube extendiendo las caderas hasta dejarlas alineadas. Baja y repite.</li></ol>
-          <p class="tech-note">Misma técnica que el miércoles, con más repeticiones. El movimiento debe ocurrir en la cadera, con el tronco firme, sin hiperextender la lumbar.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/GluteusMaximus/BBHipThrust" target="_blank" rel="noopener noreferrer">ExRx.net — Barbell Hip Thrust</a></p>
-        </div>
-      </div>
-    </div>
-    <article class="ex" id="ej-step">
+    <div class="detail" id="det-hip-vie" hidden></div>
+    <article class="ex" id="ej-step" data-ex="step" data-open-ex="step">
       <img src="img/card-PF-29.webp" alt="Estación multifuncional" loading="lazy" width="224" height="272">
       <div>
-        <h3>Step-up</h3>
+        <h3><button type="button" class="ex-name" data-open-ex="step">Step-up</button></h3>
         <p class="task">4 series de 12 repeticiones con cada pierna</p>
         <p class="meta">Estación multifuncional · PF-29 · Pausa 75 a 90 s (sugerida)</p>
+        <div class="set-row" data-sets="step"></div>
       </div>
       <div class="ex-actions">
-        <button class="chip" data-open="det-step" aria-expanded="false">Técnica</button>
+        <button class="chip" type="button" data-open-ex="step">Técnica y video</button>
+        <button class="chip" type="button" data-fin-serie="step">Terminé la serie</button>
         <a class="chip" href="#maq-PF-29">Máquina</a>
       </div>
     </article>
-    
-    <div class="detail" id="det-step">
-      <div class="detail-grid">
-        <img src="img/maq-PF-29.webp" alt="Estación multifuncional" loading="lazy" width="675" height="900">
-        <div class="detail-body">
-          <p class="eyebrow">PF-29 · Estación multifuncional</p>
-          <h4>Técnica</h4>
-          <ol><li>Ponte de pie con mancuernas a los lados, frente al costado del banco o del step.</li><li>Sube colocando un pie en la plataforma y extiende esa pierna hasta quedar de pie arriba. Baja con control y completa las repeticiones. Luego cambia de pierna.</li></ol>
-          <p class="tech-note">Usa el step que está delante de la estación MoviFIT, o un banco estable (PF-25A).</p><p class="tech-note">Empuja sobre todo con la pierna de arriba, no con un impulso de la de abajo. El banco o el step deben estar firmes.</p>
-          <p class="source">Fuente: <a href="https://exrx.net/WeightExercises/GluteusMaximus/DBStepUp" target="_blank" rel="noopener noreferrer">ExRx.net — Dumbbell Step-up</a></p>
-        </div>
-      </div>
-    </div></div>
+    <div class="detail" id="det-step" hidden></div></div>
     </div>
     </div>
   </section>
@@ -1279,7 +1058,7 @@
         <div>
           <p class="eyebrow">Tu racha</p>
           <h2>No rompas<br>la llama</h2>
-          <p>Marca cada entreno. El sábado y el domingo no rompen la racha. Si saltas un día de lunes a viernes, vuelves a empezar. Todo se guarda en este navegador; no pedimos nombre ni cuenta.</p>
+          <p>Marca cada entreno. El sábado y el domingo no rompen la racha. Si saltas un día de lunes a viernes, vuelves a empezar. El nombre, la racha y las series se guardan en este navegador. Si más adelante se conecta una cuenta, también quedarán en tu perfil.</p>
         </div>
       </div>
       <div class="racha-grid reveal">
@@ -1304,6 +1083,15 @@
           <div class="week-legend"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span></div>
           <p class="muted" id="week-progress" style="margin:10px 0 0">0 de 5 esta semana</p>
           <button class="btn btn-gold mark-btn" id="mark-today" type="button">Marcar entreno de hoy</button>
+
+        <div class="card" data-cloud hidden>
+          <p class="eyebrow">Cuenta</p>
+          <h3 style="font-family:var(--font-d);font-size:2rem;margin:0 0 8px">Entrar y ranking</h3>
+          <p class="muted">Cuando el gym active las cuentas, podrás guardar la racha en la nube y ver un ranking por racha y series, sin mostrar correos.</p>
+          <button class="btn btn-gold" type="button" id="cloud-login">Entrar con Google</button>
+          <div id="ranking"></div>
+        </div>
+
         </div>
         <div class="card">
           <h3>Calendario del mes</h3>
@@ -1505,11 +1293,88 @@
         <p><a href="#rutina">Rutina</a><br><a href="#maquinas">Máquinas</a><br><a href="#racha">Racha</a><br><a href="#qrs">QR para imprimir</a></p>
       </div>
     </div>
-    <div class="wrap legal">La racha se guarda solo en tu navegador. Las indicaciones de técnica proceden de las fuentes enlazadas en cada ejercicio. Las pausas entre series son una sugerencia y no figuran en el documento original de la rutina.</div>
+    <div class="wrap legal">La racha, el nombre y las series se guardan en tu navegador. Las indicaciones de técnica proceden de las fuentes enlazadas. Las pausas son una sugerencia y no figuran en el documento original de la rutina. Los videos son incrustaciones de YouTube (youtube-nocookie). La música en línea se reproduce desde Audius, con crédito al artista; los archivos que subas no salen de tu dispositivo.</div>
   </footer>
 
+
+  <div class="gate" id="name-gate" aria-hidden="true" role="dialog" aria-labelledby="gate-title">
+    <form class="gate-card" id="gate-form">
+      <p class="eyebrow">El templo de los androides</p>
+      <h2 id="gate-title">¿Cómo te llamas?</h2>
+      <p>Solo tu nombre, para saludarte cada día con una frase distinta. Se guarda en este celular.</p>
+      <label class="muted" for="gate-nombre" style="display:block;margin-bottom:6px;font-size:.8rem">Nombre</label>
+      <input id="gate-nombre" name="nombre" autocomplete="given-name" maxlength="24" placeholder="Ej. Zulma" required>
+      <p class="muted" style="margin:0 0 8px;font-size:.8rem">Estilo de las frases</p>
+      <div class="style-pills" style="margin-bottom:16px">
+        <button type="button" data-gate-style="intenso" aria-pressed="true">Intenso</button>
+        <button type="button" data-gate-style="tranquilo" aria-pressed="false">Tranquilo</button>
+        <button type="button" data-gate-style="divertido" aria-pressed="false">Divertido</button>
+      </div>
+      <div class="gate-actions">
+        <button class="btn btn-gold" type="submit" id="gate-entrar">Entrar al templo</button>
+        <button class="btn btn-ghost" type="button" id="gate-skip">Más tarde</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="ex-modal" id="ex-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="ex-modal-card">
+      <div class="ex-modal-bar">
+        <div>
+          <p class="eyebrow" id="modal-kicker">Máquina</p>
+          <h2 id="modal-title">Ejercicio</h2>
+        </div>
+        <button class="icon-btn" type="button" id="ex-modal-close" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <figure class="modal-photo-wrap">
+            <img id="modal-photo" alt="" width="800" height="1000">
+            <figcaption>Foto real de esta máquina en el gym</figcaption>
+          </figure>
+          <div class="modal-video" id="modal-video"></div>
+        </div>
+        <div class="modal-body">
+          <p class="task" id="modal-task"></p>
+          <h3 style="font-family:var(--font-d);font-size:2rem;margin:0 0 8px">Técnica</h3>
+          <ol id="modal-steps"></ol>
+          <div id="modal-extra" class="tech-note"></div>
+          <p class="source" id="modal-source"></p>
+          <div id="modal-sets"></div>
+          <div class="modal-actions">
+            <button class="btn btn-gold" type="button" id="modal-fin-serie" data-fin-serie="">Terminé la serie</button>
+            <button class="btn btn-ghost" type="button" id="modal-rest">Descanso</button>
+            <a class="btn btn-ghost" id="modal-maq-link" href="#maquinas">Ver la máquina</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-done" id="day-done" aria-hidden="true" role="dialog" aria-labelledby="day-done-title">
+    <div class="day-done-card">
+      <p class="eyebrow">Rutina completa</p>
+      <h2 id="day-done-title">Cerraste el día</h2>
+      <p>Ya hiciste todos los ejercicios de hoy. ¿Lo sumamos a tu racha?</p>
+      <div class="row">
+        <button class="btn btn-gold" type="button" id="day-done-yes">Sí, cerrar y sumar</button>
+        <button class="btn btn-ghost" type="button" id="day-done-no">Ahora no</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pf-dock" id="rest-dock" aria-live="polite">
+    <strong id="dock-rest">Descanso</strong>
+  </div>
+  <audio id="pf-audio" hidden></audio>
+
+  <script type="application/json" id="pf-data">{"days":[{"id":"lunes","nombre":"Lunes","foco":"Cuádriceps","items":["sentadilla","hacka","zancadas","prensa","extension","aductor","pantorrilla"]},{"id":"martes","nombre":"Martes","foco":"Tren superior","items":["remo-smith","remo-uni","jalon","laterales","copa","lazo","abdomen"]},{"id":"miercoles","nombre":"Miércoles","foco":"Glúteo","items":["sumo","hacka-inv","hip","bulgara","patada","abductor"]},{"id":"jueves","nombre":"Jueves","foco":"Tren superior","items":["flexiones","banco","militar","frontal","predicador","curl","abdomen"]},{"id":"viernes","nombre":"Viernes","foco":"Femoral y glúteo","items":["peso-muerto","femoral-ts","femoral-pie","hip-vie","step"]}],"exercises":{"sentadilla":{"id":"sentadilla","nombre":"Sentadilla con barra libre o péndulo","tarea":"1 serie de aproximación y 4 series de 10 repeticiones, con carga progresiva","maq":"PF-12","maqNombre":"Rack de sentadilla","foto":"img/card-PF-12.webp","full":"img/maq-PF-12.webp","pausa":"90 a 120 s (sugerida)","pasos":["Coloca la barra alta sobre los hombros, agárrala a los lados y baja del rack con los pies al ancho de hombros.","Baja flexionando las caderas hacia atrás y las rodillas hacia adelante, con la espalda recta y las rodillas en la misma dirección que los pies.","Desciende hasta que los muslos queden un poco más abajo de la paralela al piso. Extiende rodillas y caderas hasta quedar de pie, y repite."],"alt":"También puedes hacerla en la hack squat MoviFIT (PF-38) si trabajas el péndulo o la sentadilla en máquina.","extra":"Mantén la cabeza al frente, los pies planos y el peso repartido entre la punta y el talón. Abajo, el pliegue de la cadera debe quedar más bajo que la rótula.","fuente_nombre":"ExRx.net — Barbell Squat","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/BBSquat","series":5,"warmup":1,"descanso":90,"video":{"id":"dsCuiccYNGs","titulo":"Cómo Hacer una Sentadilla con Barra Perfecta (1 MIN)","canal":"Julien LEPRETRE","duracion":74,"match":"tipo","nota":"Sentadilla con barra libre, el mismo patrón que en el rack. No es el equipo exacto de este piso."}},"hacka":{"id":"hacka","nombre":"Hacka a 45 grados","tarea":"4 series de 12 repeticiones","maq":"PF-06","maqNombre":"Hacka a 45 grados","foto":"img/card-PF-06.webp","full":"img/maq-PF-06.webp","pausa":"90 a 120 s (sugerida)","pasos":["Apoya la espalda en el respaldo, con los hombros bajo las hombreras. Pon los pies en la plataforma un poco más arriba de la base del trineo. Extiende caderas y rodillas y suelta los seguros.","Baja el trineo flexionando caderas y rodillas hasta quedar justo antes de la flexión completa. Súbelo extendiendo rodillas y caderas. Repite."],"alt":"También está la hack squat MoviFIT (PF-38).","extra":"Vuelve a enganchar el seguro arriba antes de bajarte. Si la cadera se despega del respaldo abajo, no bajes tanto. Las rodillas siguen la línea de los pies. No levantes los talones: empuja con talón y antepié. Pies más altos enfatizan el glúteo; más bajos, el cuádriceps.","fuente_nombre":"ExRx.net — Sled Hack Squat","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/SLHackSquat","series":4,"warmup":0,"descanso":90,"video":{"id":"itmlCUc0P3k","titulo":"CÓMO HACER UNA SENTADILLA HACK","canal":"GOfit","duracion":39,"match":"tipo","nota":"Máquina hack del mismo tipo. No encontramos la marca MoviFIT ni Evolution Fitness en un video corto en español."}},"zancadas":{"id":"zancadas","nombre":"Zancadas","tarea":"4 series de 15 repeticiones por pierna","maq":"PF-12","maqNombre":"Rack de sentadilla","foto":"img/card-PF-12.webp","full":"img/maq-PF-12.webp","pausa":"75 a 90 s (sugerida)","pasos":["Coloca la barra sobre los hombros (o usa el peso que indiquen en el gym) y parte de pie.","Da un paso adelante, aterriza primero el talón y luego el antepié. Baja flexionando la rodilla y la cadera de adelante hasta que la rodilla de atrás casi toque el piso.","Vuelve a la posición inicial extendiendo con fuerza la cadera y la rodilla de la pierna delantera. Alterna la pierna."],"alt":"","extra":"Mantén el torso erguido. La rodilla de adelante apunta en la misma dirección que el pie. Un paso largo enfatiza el glúteo; uno corto, el cuádriceps.","fuente_nombre":"ExRx.net — Barbell Lunge","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/BBLunge","series":4,"warmup":0,"descanso":75,"video":{"id":"Xcfs_3DMKlc","titulo":"Cómo hacer una zancada correctamente (cámara lenta)","canal":"Besttraining","duracion":45,"match":"aprox","nota":"Muestra el patrón de la zancada en cámara lenta; no usa barra en un rack como en esta rutina."}},"prensa":{"id":"prensa","nombre":"Prensa","tarea":"4 series de 20 repeticiones","maq":"PF-04","maqNombre":"Prensa a 45 grados","foto":"img/card-PF-04.webp","full":"img/maq-PF-04.webp","pausa":"75 a 90 s (sugerida)","pasos":["Siéntate con la espalda en el respaldo, pon los pies en la plataforma, extiende caderas y rodillas, suelta el seguro y sujeta las agarraderas.","Baja la plataforma flexionando caderas y rodillas hasta flexionar bien la cadera. Vuelve extendiendo rodillas y caderas. Repite."],"alt":"","extra":"Ajusta el seguro y el respaldo para un recorrido amplio sin forzar que la cadera se doble en la cintura. Rodillas en línea con los pies. No despegues los talones. Pies más altos enfatizan el glúteo; más bajos, el cuádriceps.","fuente_nombre":"ExRx.net — Lever 45° Leg Press","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/LV45LegPress","series":4,"warmup":0,"descanso":75,"video":{"id":"gxoIM7oO42g","titulo":"Prensa 45° — Técnica","canal":"Canal del video","duracion":50,"match":"tipo","nota":"Prensa inclinada a 45 grados, el mismo tipo de máquina."}},"extension":{"id":"extension","nombre":"Extensión de cuádriceps","tarea":"4 series de 12 repeticiones con cada pierna","maq":"PF-13","maqNombre":"Extensión de cuádriceps","foto":"img/card-PF-13.webp","full":"img/maq-PF-13.webp","pausa":"60 a 75 s (sugerida)","pasos":["Siéntate con la espalda en el respaldo. Coloca la parte delantera de los tobillos bajo el rodillo y sujeta las agarraderas.","Extiende las rodillas. Regresa hasta flexionarlas de nuevo. Si el trabajo es por pierna, completa la serie de un lado y luego del otro."],"alt":"También puedes usar la máquina combinada negra y amarilla (PF-32).","extra":"La rutina del gym pide el trabajo de forma unilateral (cada pierna).","fuente_nombre":"ExRx.net — Lever Leg Extension","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/LVLegExtension","series":4,"warmup":0,"descanso":60,"video":{"id":"GwkdX6k9314","titulo":"Extensión de cuádriceps en máquina","canal":"Manual de instrucciones (es)","duracion":147,"match":"tipo","nota":"Extensión en máquina selectorizada del mismo tipo. Dura 2:27; no hallamos un short igual de preciso."}},"aductor":{"id":"aductor","nombre":"Aductor en máquina","tarea":"4 series de 25 repeticiones","maq":"PF-01","maqNombre":"Abductor / aductor","foto":"img/card-PF-01.webp","full":"img/maq-PF-01.webp","pausa":"60 a 75 s (sugerida)","pasos":["Siéntate con las piernas por fuera de los apoyos centrales. Si hay barra para los talones, úsala. Abre el seguro, coloca las piernas en una apertura cómoda y vuelve a bloquearlo. Recuéstate y sujeta las barras laterales.","Cierra las piernas contra la resistencia y regresa de forma controlada. Repite."],"alt":"","extra":"En la máquina combo de Planeta Fitness, asegúrate de colocar los apoyos en modo cierre (aductor), no apertura.","fuente_nombre":"ExRx.net — Lever Seated Hip Adduction","fuente_url":"https://exrx.net/WeightExercises/HipAdductors/LVSeatedHipAdduction","series":4,"warmup":0,"descanso":60,"video":{"id":"fItDiXXZyZo","titulo":"Aductores en máquina guiada","canal":"Canal del video","duracion":47,"match":"tipo","nota":"Máquina de aductores sentado, el mismo tipo que PF-01."}},"pantorrilla":{"id":"pantorrilla","nombre":"Pantorrilla","tarea":"4 series de 35 repeticiones","maq":"PF-03","maqNombre":"Pantorrilla sentado","foto":"img/card-PF-03.webp","full":"img/maq-PF-03.webp","pausa":"45 a 60 s (sugerida)","pasos":["Siéntate frente a la palanca. Pon las puntas de los pies en la plataforma, con los talones fuera. Coloca la parte baja de los muslos bajo las almohadillas. Sujeta las agarraderas, sube un poco los talones y suelta el seguro.","Baja los talones hasta estirar las pantorrillas. Súbelos extendiendo los tobillos lo más alto que puedas. Repite."],"alt":"","extra":"Con las rodillas muy flexionadas el trabajo recae sobre todo en el sóleo.","fuente_nombre":"ExRx.net — Lever Seated Calf Raise","fuente_url":"https://exrx.net/WeightExercises/Soleus/LVSeatedCalfRaiseH","series":4,"warmup":0,"descanso":45,"video":{"id":"QVgkdxTSCu0","titulo":"Pantorrilla sentado en máquina (tutorial express)","canal":"Canal del video","duracion":98,"match":"tipo","nota":"Pantorrilla sentado en máquina, el mismo tipo."}},"remo-smith":{"id":"remo-smith","nombre":"Remo en barra Smith","tarea":"4 series de 10 repeticiones, controlado","maq":"PF-18","maqNombre":"Máquina Smith","foto":"img/card-PF-18.webp","full":"img/maq-PF-18.webp","pausa":"90 s (sugerida)","pasos":["Flexiona un poco las rodillas e inclínate sobre la barra con la espalda recta. Agárrala con un agarre prono, más abierto que los hombros. Gira la barra para desengancharla.","Lleva la barra hacia la parte alta de la cintura. Regresa hasta estirar los brazos y dejar que los hombros se estiren hacia abajo. Repite."],"alt":"","extra":"El torso puede quedar casi horizontal. Flexiona las rodillas para no redondear la lumbar. Si la espalda se curva por los isquiotibiales, flexiona más las rodillas o no te inclines tanto.","fuente_nombre":"ExRx.net — Smith Bent-over Row","fuente_url":"https://exrx.net/WeightExercises/BackGeneral/SMBentOverRow","series":4,"warmup":0,"descanso":90,"video":{"id":"8AuopdtVuw4","titulo":"Remo en Multipower","canal":"Priscilla_bc","duracion":59,"match":"tipo","nota":"Remo en máquina Smith / multipower, el mismo tipo que PF-18."}},"remo-uni":{"id":"remo-uni","nombre":"Remo unilateral en máquina","tarea":"4 series de 12 repeticiones con cada brazo","maq":"PF-08","maqNombre":"Polea cruzada","foto":"img/card-PF-08.webp","full":"img/maq-PF-08.webp","pausa":"60 a 75 s (sugerida)","pasos":["Apoya la rodilla y la mano del lado de apoyo en el banco (o sujeta la torre de la polea). El pie de la pierna libre queda un poco atrás y al lado. Toma el mango o la mancuerna.","Lleva el peso hacia el costado hasta que toque las costillas o el brazo quede un poco más allá de la horizontal. Baja hasta estirar el brazo y estirar el hombro hacia abajo. Termina el lado y cambia."],"alt":"También en la estación multifuncional MoviFIT (PF-29), a un brazo, o con mancuerna apoyado en el banco ajustable (PF-25A).","extra":"Deja que la escápula se mueva, pero no gires el tronco para empujar el peso. El torso debe quedar cerca de la horizontal.","fuente_nombre":"ExRx.net — Dumbbell Bent-over Row","fuente_url":"https://exrx.net/WeightExercises/BackGeneral/DBBentOverRow","series":4,"warmup":0,"descanso":60,"video":{"id":"xMtELsgIqvo","titulo":"Técnica correcta para remo en máquina horizontal","canal":"Brandon Arma Tu Gym","duracion":32,"match":"tipo","nota":"Remo en máquina horizontal; el de este gym es unilateral, el patrón es el mismo tipo de equipo."}},"jalon":{"id":"jalon","nombre":"Jalón de barra al pecho","tarea":"4 series de 15 repeticiones, con agarre amplio","maq":"PF-19","maqNombre":"Jalón al pecho","foto":"img/card-PF-19.webp","full":"img/maq-PF-19.webp","pausa":"75 a 90 s (sugerida)","pasos":["Siéntate y ajusta el rodillo de los muslos para quedar bien anclado. Activa el abdomen y evita arquear la lumbar. Agarra la barra con ambas manos. Con los brazos estirados, baja y junta un poco las escápulas. Inclínate apenas hacia atrás (no más de 30 grados), con la cabeza alineada con la columna.","Exhala y empieza el jalón bajando primero las escápulas; luego lleva la barra hacia la parte alta o media del pecho, con los codos hacia el piso y cerca del torso. No te eches más atrás durante el tiro.","Para cuando la barra se acerca al pecho, o cuando los codos dejan de bajar y empiezan a ir hacia atrás. Haz una pausa breve y sube de forma lenta hasta estirar los codos."],"alt":"","extra":"La rutina pide agarre amplio. Evita seguir jalando cuando los codos ya van hacia atrás: eso carga de más el hombro.","fuente_nombre":"ACE Fitness — Seated Lat Pulldown","fuente_url":"https://www.acefitness.org/resources/everyone/exercise-library/158/seated-lat-pulldown/","series":4,"warmup":0,"descanso":75,"video":{"id":"oN8zOFEE0Cg","titulo":"Jalón al pecho en polea","canal":"Galvistrainer","duracion":60,"match":"tipo","nota":"Jalón al pecho en polea alta, el mismo tipo de máquina."}},"laterales":{"id":"laterales","nombre":"Vuelos laterales con mancuerna o en polea","tarea":"4 series de 10 repeticiones","maq":"PF-08","maqNombre":"Polea cruzada","foto":"img/card-PF-08.webp","full":"img/maq-PF-08.webp","pausa":"60 s (sugerida)","pasos":["Toma las mancuernas (o el mango de la polea) delante de los muslos, con los codos un poco flexionados. Inclina ligeramente el torso hacia adelante.","Eleva los brazos hacia los lados hasta que los brazos queden un poco por encima de la horizontal. Baja y repite."],"alt":"Si usas mancuernas, tómalas del área de peso libre. La polea cruzada (PF-08) permite hacerlo a un brazo.","extra":"Puedes mantener el codo un poco flexionado. Evita subir los agarres por delante de los hombros; el movimiento es hacia los lados.","fuente_nombre":"ExRx.net — Dumbbell Lateral Raise","fuente_url":"https://exrx.net/WeightExercises/DeltoidLateral/DBLateralRaise","series":4,"warmup":0,"descanso":60,"video":{"id":"hgLpdwMtEEs","titulo":"Cómo hacer elevaciones laterales en 1 minuto","canal":"Canal del video","duracion":68,"match":"tipo","nota":"Elevaciones laterales con mancuerna, como en esta rutina. La polea es una alternativa."}},"copa":{"id":"copa","nombre":"Copa (extensión de tríceps)","tarea":"4 series de 15 repeticiones","maq":"PF-25A","maqNombre":"Banco ajustable","foto":"img/card-PF-25A.webp","full":"img/maq-PF-25A.webp","pausa":"60 a 75 s (sugerida)","pasos":["Coloca una mancuerna sobre la cabeza, con ambas manos bajo el disco interior (agarre en forma de corazón).","Con los codos arriba, baja el antebrazo detrás del brazo flexionando los codos. Flexiona un poco las muñecas abajo para no golpear el cuello. Sube la mancuerna extendiendo los codos. Repite."],"alt":"Puedes hacerla sentado en el banco ajustable, con una mancuerna.","extra":"Acerca un poco las muñecas para que los codos no se abran en exceso. Un banco con respaldo ayuda, siempre que el respaldo no impida bajar del todo la mancuerna.","fuente_nombre":"ExRx.net — Dumbbell Triceps Extension","fuente_url":"https://exrx.net/WeightExercises/Triceps/DBTriExt","series":4,"warmup":0,"descanso":60,"video":{"id":"ck2tk_5P-10","titulo":"Cómo hacer copa de tríceps","canal":"Gymtopz","duracion":166,"match":"tipo","nota":"Copa con mancuerna, el mismo ejercicio. Dura 2:46."}},"lazo":{"id":"lazo","nombre":"Polea lazo para tríceps","tarea":"4 series de 15 repeticiones","maq":"PF-08","maqNombre":"Polea cruzada","foto":"img/card-PF-08.webp","full":"img/maq-PF-08.webp","pausa":"60 a 75 s (sugerida)","pasos":["Ponte frente a la polea alta y sujeta el accesorio (cuerda o barra) con agarre prono, relativamente estrecho. Coloca los codos a los lados.","Extiende los brazos hacia abajo. Regresa hasta que el antebrazo se acerque al brazo. Repite."],"alt":"También en la estación MoviFIT (PF-29), con la cuerda de la polea alta.","extra":"El codo puede subir un poco arriba del movimiento. Quédate cerca del cable para que haya resistencia también en la parte alta.","fuente_nombre":"ExRx.net — Cable Triceps Pushdown","fuente_url":"https://exrx.net/WeightExercises/Triceps/CBPushdown","series":4,"warmup":0,"descanso":60,"video":{"id":"uZg6VtRhwQY","titulo":"Tríceps en polea con cuerdas","canal":"Canal del video","duracion":76,"match":"tipo","nota":"Extensión de tríceps en polea con lazo o cuerda, el mismo tipo."}},"abdomen":{"id":"abdomen","nombre":"Abdomen","tarea":"200 abdominales de tu preferencia","maq":"PF-33","maqNombre":"Máquina de abdominales","foto":"img/card-PF-33.webp","full":"img/maq-PF-33.webp","pausa":"Parte las 200 en bloques, por ejemplo 8 de 25, con pausas cortas.","pasos":["Acuéstate boca arriba, con las piernas sobre un banco si lo usas, y las manos detrás del cuello o cruzadas.","Flexiona el tronco hacia arriba y regresa con control. Respira de forma constante y no tires del cuello."],"alt":"También puedes hacer elevaciones de rodillas o piernas en la estación PF-23, o crunches en el piso.","extra":"La rutina deja libre la variante. En el gym tienes máquina de abdominales (PF-33) y la estación de elevaciones (PF-23).","fuente_nombre":"ExRx.net — Crunch","fuente_url":"https://exrx.net/WeightExercises/RectusAbdominis/BWCrunch","series":8,"warmup":0,"descanso":30,"video":{"id":"OsUz898onTE","titulo":"Abdominal crunch","canal":"Canal del video","duracion":82,"match":"aprox","nota":"Crunch en el piso. El gym también tiene Ab Coaster; el video no muestra esa máquina."}},"sumo":{"id":"sumo","nombre":"Sumo en máquina","tarea":"4 series de 15 repeticiones","maq":"PF-07","maqNombre":"Belt squat (sentadilla con cinturón)","foto":"img/card-PF-07.webp","full":"img/maq-PF-07.webp","pausa":"90 s (sugerida)","pasos":["Colócate en la belt squat, la Smith o la hacka con los pies más abiertos que en una sentadilla estándar, y las puntas un poco hacia afuera.","Baja flexionando caderas y rodillas, con la espalda recta y las rodillas en la misma dirección que los pies. Sube extendiendo rodillas y caderas."],"alt":"También en Smith (PF-18) o en la hacka (PF-06 / PF-38), con una postura más amplia que la sentadilla habitual.","extra":"La sentadilla de ExRx pide pies planos, peso entre talón y antepié, y que abajo el pliegue de la cadera quede más bajo que la rótula. En sumo, esa misma lógica se aplica con la base más ancha.","fuente_nombre":"ExRx.net — Barbell Squat","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/BBSquat","series":4,"warmup":0,"descanso":90,"video":{"id":"cFi2h18zX3Q","titulo":"Sentadilla sumo en máquina Smith","canal":"Canal del video","duracion":38,"match":"tipo","nota":"Sumo en Smith, una de las opciones de este ejercicio. También puede hacerse en belt squat."}},"hacka-inv":{"id":"hacka-inv","nombre":"Hacka inversa","tarea":"4 series de 20 repeticiones","maq":"PF-38","maqNombre":"Hack squat MoviFIT","foto":"img/card-PF-38.webp","full":"img/maq-PF-38.webp","pausa":"90 s (sugerida)","pasos":["Colócate en la máquina de hack squat. Si haces la variante inversa, el pecho mira hacia el respaldo; los hombros o el pecho quedan contra el apoyo y los pies en la plataforma.","Baja flexionando caderas y rodillas, sin despegar el torso del apoyo y sin levantar los talones. Sube extendiendo rodillas y caderas. Engancha el seguro antes de bajarte."],"alt":"También en la hacka a 45 grados (PF-06), colocándote de frente al respaldo si la máquina lo permite.","extra":"Los criterios de la sled hack squat de ExRx se mantienen: rodillas en línea con los pies, talones apoyados, y no bajar tanto que la pelvis se separe del apoyo.","fuente_nombre":"ExRx.net — Sled Hack Squat","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/SLHackSquat","series":4,"warmup":0,"descanso":90,"video":{"id":"FNTycOoYl8U","titulo":"Sentadilla invertida en máquina Hack","canal":"Canal del video","duracion":39,"match":"tipo","nota":"Hack invertida en máquina, el mismo tipo que la MoviFIT PF-38. La marca del video no es la de este piso."}},"hip":{"id":"hip","nombre":"Hip thrust","tarea":"4 series de 10 repeticiones, pesado","maq":"PF-02","maqNombre":"Máquina de hip thrust","foto":"img/card-PF-02.webp","full":"img/maq-PF-02.webp","pausa":"90 a 120 s (sugerida)","pasos":["En la máquina, apoya la espalda alta en el respaldo y coloca la carga sobre la cadera (con protector si usas barra).","Sube extendiendo las caderas hasta dejarlas alineadas. Baja y repite."],"alt":"","extra":"El movimiento debe ocurrir en la cadera, con el tronco firme. Evita arquear el pecho hacia arriba y la inclinación anterior de la pelvis, porque eso hiperextiende la columna. En barra, ExRx recomienda no dejar que ruede hacia atrás arriba.","fuente_nombre":"ExRx.net — Barbell Hip Thrust","fuente_url":"https://exrx.net/WeightExercises/GluteusMaximus/BBHipThrust","series":4,"warmup":0,"descanso":90,"video":{"id":"gdUC0EFGWfQ","titulo":"Hip thrust en máquina","canal":"Canal del video","duracion":70,"match":"tipo","nota":"Hip thrust en máquina de palanca, el mismo tipo que PF-02."}},"hip-vie":{"id":"hip-vie","nombre":"Hip thrust","tarea":"4 series de 20 repeticiones","maq":"PF-02","maqNombre":"Máquina de hip thrust","foto":"img/card-PF-02.webp","full":"img/maq-PF-02.webp","pausa":"75 a 90 s (sugerida)","pasos":["En la máquina, apoya la espalda alta en el respaldo y coloca la carga sobre la cadera (con protector si usas barra).","Sube extendiendo las caderas hasta dejarlas alineadas. Baja y repite."],"alt":"","extra":"Misma técnica que el miércoles, con más repeticiones. El movimiento debe ocurrir en la cadera, con el tronco firme, sin hiperextender la lumbar.","fuente_nombre":"ExRx.net — Barbell Hip Thrust","fuente_url":"https://exrx.net/WeightExercises/GluteusMaximus/BBHipThrust","series":4,"warmup":0,"descanso":75,"video":{"id":"gdUC0EFGWfQ","titulo":"Hip thrust en máquina","canal":"Canal del video","duracion":70,"match":"tipo","nota":"Misma máquina de hip thrust, con la receta del viernes."}},"bulgara":{"id":"bulgara","nombre":"Búlgara","tarea":"4 series de 15 repeticiones con cada pierna","maq":"PF-25A","maqNombre":"Banco ajustable","foto":"img/card-PF-25A.webp","full":"img/maq-PF-25A.webp","pausa":"75 a 90 s (sugerida)","pasos":["Ponte de espaldas al banco. Lleva una pierna atrás y apoya el empeine en el banco.","Baja flexionando la rodilla y la cadera de la pierna de adelante hasta que la rodilla de atrás casi toque el piso. Vuelve extendiendo cadera y rodilla de la pierna delantera. Termina el lado y cambia."],"alt":"El pie de atrás se apoya en el banco ajustable; también puedes hacerlo junto al rack (PF-12).","extra":"El peso debe quedar en la pierna de adelante; la de atrás sirve sobre todo para el equilibrio. Mantén el torso relativamente erguido. La rodilla de adelante apunta en la misma dirección que el pie. ExRx también la llama Bulgarian squat.","fuente_nombre":"ExRx.net — Bodyweight Single Leg Split Squat","fuente_url":"https://exrx.net/WeightExercises/Quadriceps/BWSingleLegSplitSquat","series":4,"warmup":0,"descanso":75,"video":{"id":"YCPbCCMLwNc","titulo":"Sentadilla búlgara: corrige tu forma","canal":"ATHLEAN-X Español","duracion":59,"match":"tipo","nota":"Búlgara con apoyo en banco, el mismo tipo de ejercicio de esta rutina."}},"patada":{"id":"patada","nombre":"Patada de glúteo en polea o máquina","tarea":"4 series de 15 repeticiones","maq":"PF-28","maqNombre":"Patada de glúteo de pie","foto":"img/card-PF-28.webp","full":"img/maq-PF-28.webp","pausa":"60 a 75 s (sugerida)","pasos":["En la máquina de pie: colócate de lado, sujeta el apoyo y coloca la pierna de trabajo en el rodillo, de pie sobre la otra.","Extiende la cadera para bajar o empujar la palanca. Regresa hasta que la rodilla quede más alta que la cadera. Termina el lado y cambia.","Si usas polea: pon la tobillera en la polea baja, sujétate, da un paso atrás con la pierna de apoyo y, con la pierna de trabajo casi estirada, llévala atrás extendiendo la cadera."],"alt":"También en la máquina de pecho apoyado (PF-40) o en la polea baja (PF-08 / PF-29), con tobillera.","extra":"En polea, ExRx también la llama straight leg kickback. El tronco se queda estable; no arquees la lumbar para alargar el recorrido.","fuente_nombre":"ExRx.net — Lever Standing Hip Extension y Cable Standing Hip Extension","fuente_url":"https://exrx.net/WeightExercises/GluteusMaximus/LVStandingHipExtension","series":4,"warmup":0,"descanso":60,"video":{"id":"Loz95uPVk1Y","titulo":"Patada de glúteo en máquina de pie","canal":"Canal del video","duracion":53,"match":"tipo","nota":"Patada de glúteo en máquina de pie, el mismo tipo que PF-28."}},"abductor":{"id":"abductor","nombre":"Abductor","tarea":"4 series de 25 repeticiones","maq":"PF-01","maqNombre":"Abductor / aductor","foto":"img/card-PF-01.webp","full":"img/maq-PF-01.webp","pausa":"60 a 75 s (sugerida)","pasos":["Siéntate con las piernas por dentro de los apoyos laterales. Si hay barras para los talones, úsalas. Suelta el seguro, junta las piernas en la posición inicial y vuelve a bloquear. Recuéstate y sujeta las barras.","Abre las piernas lo más que puedas de forma controlada. Regresa y repite."],"alt":"","extra":"ExRx recomienda subirse con los apoyos abiertos y usar la palanca para juntarlos al empezar, sobre todo si te resulta incómodo entrar con ellos cerrados.","fuente_nombre":"ExRx.net — Lever Seated Hip Abduction","fuente_url":"https://exrx.net/WeightExercises/HipAbductor/LVSeatedHipAbduction","series":4,"warmup":0,"descanso":60,"video":{"id":"-g5AF8wA740","titulo":"Abductores en máquina","canal":"Canal del video","duracion":104,"match":"tipo","nota":"Abductor sentado en máquina, el mismo tipo que PF-01."}},"flexiones":{"id":"flexiones","nombre":"Flexiones","tarea":"El documento de la rutina no indicó series ni repeticiones. Trabaja 3 o 4 series cerca del fallo técnico, con buena forma.","maq":"PF-23","maqNombre":"Fondos, dominadas y elevaciones","foto":"img/card-PF-23.webp","full":"img/maq-PF-23.webp","pausa":"60 a 90 s (sugerida)","pasos":["Acuéstate boca abajo, con las puntas de los pies en el piso y las manos un poco más abiertas que los hombros. Empuja el cuerpo hacia arriba hasta dejar brazos y cuerpo extendidos, con el tronco firme.","Baja el cuerpo flexionando los brazos hasta que el pecho quede cerca del piso, o al menos hasta que el hombro baje a la altura del codo. Extiende los brazos y repite."],"alt":"En el piso del gym, o con los pies o las manos elevados si necesitas más o menos dificultad.","extra":"Mantén el cuerpo rígido y estable: abdomen y lumbar firmes, sin dejar caer la cadera ni hundir la cintura.","fuente_nombre":"ExRx.net — Push-up","fuente_url":"https://exrx.net/WeightExercises/PectoralSternal/BWPushup","series":4,"warmup":0,"descanso":60,"video":{"id":"b2UagYWNErY","titulo":"Cómo hacer flexiones (errores comunes)","canal":"Canal del video","duracion":136,"match":"tipo","nota":"Flexiones en el piso, el mismo ejercicio. Dura 2:16."}},"banco":{"id":"banco","nombre":"Banco plano","tarea":"4 series de 12 repeticiones","maq":"PF-21","maqNombre":"Banco plano con rack","foto":"img/card-PF-21.webp","full":"img/maq-PF-21.webp","pausa":"90 a 120 s (sugerida)","pasos":["Acuéstate en el banco. Saca la barra del rack sobre la parte alta del pecho, con los brazos estirados.","Baja la barra hasta el pecho. Empuja hacia arriba hasta estirar los brazos. Repite."],"alt":"","extra":"Agarre un poco más abierto que los hombros, según tu movilidad. Controla la bajada; no rebotes la barra en el pecho.","fuente_nombre":"ExRx.net — Barbell Bench Press","fuente_url":"https://exrx.net/WeightExercises/PectoralSternal/BBBenchPress","series":4,"warmup":0,"descanso":90,"video":{"id":"RCxikBS5Qy8","titulo":"Cómo hacer press de banca en 5 pasos","canal":"Jeremy Ethier en Español","duracion":58,"match":"tipo","nota":"Press de banca con barra, el mismo tipo de ejercicio."}},"militar":{"id":"militar","nombre":"Press militar con mancuernas","tarea":"4 series de 12 repeticiones","maq":"PF-25A","maqNombre":"Banco ajustable","foto":"img/card-PF-25A.webp","full":"img/maq-PF-25A.webp","pausa":"75 a 90 s (sugerida)","pasos":["Coloca las mancuernas a cada lado de los hombros, con los codos un poco más bajos que las muñecas.","Empuja las mancuernas hacia arriba hasta estirar los brazos. Baja hasta la posición inicial y repite."],"alt":"Siéntate en el banco ajustable, con respaldo si lo prefieres.","extra":"Puedes hacerlo sentado para mayor estabilidad. Evita arquear en exceso la lumbar al empujar.","fuente_nombre":"ExRx.net — Dumbbell Shoulder Press","fuente_url":"https://exrx.net/WeightExercises/DeltoidAnterior/DBShoulderPress","series":4,"warmup":0,"descanso":75,"video":{"id":"GELRUlUSxeI","titulo":"Técnica press de hombros con mancuernas","canal":"Canal del video","duracion":116,"match":"tipo","nota":"Press de hombros con mancuernas, el mismo ejercicio."}},"frontal":{"id":"frontal","nombre":"Elevación frontal con mancuerna","tarea":"4 series de 12 repeticiones","maq":"PF-25A","maqNombre":"Banco ajustable","foto":"img/card-PF-25A.webp","full":"img/maq-PF-25A.webp","pausa":"60 s (sugerida)","pasos":["Toma las mancuernas y déjalas delante de los muslos, con los codos estirados o un poco flexionados.","Súbelas al frente y hacia arriba hasta que los brazos queden por encima de la horizontal. Baja y repite."],"alt":"","extra":"ExRx indica limitar la altura a la que alcances justo antes de sentir tirantez en la cápsula del hombro, o un poco por encima de la horizontal.","fuente_nombre":"ExRx.net — Dumbbell Front Raise","fuente_url":"https://exrx.net/WeightExercises/DeltoidAnterior/DBFrontRaise","series":4,"warmup":0,"descanso":60,"video":{"id":"tiZinIwDDO4","titulo":"Elevación frontal con mancuerna","canal":"Canal del video","duracion":68,"match":"tipo","nota":"Elevación frontal con mancuerna, el mismo ejercicio."}},"predicador":{"id":"predicador","nombre":"Predicador","tarea":"4 series de 15 repeticiones","maq":"PF-31","maqNombre":"Banco predicador","foto":"img/card-PF-31.webp","full":"img/maq-PF-31.webp","pausa":"60 a 75 s (sugerida)","pasos":["Siéntate en el banco predicador y apoya la parte de atrás de los brazos en la almohadilla. Agarra la barra con agarre supino, al ancho de hombros.","Sube la barra hasta que los antebrazos queden verticales. Bájala hasta estirar por completo los brazos. Repite."],"alt":"También en la máquina de predicador (PF-37).","extra":"Ajusta el asiento para que la axila quede cerca del borde superior de la almohadilla. La parte de atrás del brazo no debe despegarse del apoyo.","fuente_nombre":"ExRx.net — Barbell Preacher Curl (Scott Curl)","fuente_url":"https://exrx.net/WeightExercises/Brachialis/BBPreacherCurl","series":4,"warmup":0,"descanso":60,"video":{"id":"ySp3Xqq7oa8","titulo":"Cómo hacer el curl predicador (menos de 1 min)","canal":"Gabriel fitness","duracion":21,"match":"tipo","nota":"Curl en banco predicador o Scott, el mismo tipo de ejercicio."}},"curl":{"id":"curl","nombre":"Curl de bíceps con mancuerna","tarea":"4 series de 15 repeticiones","maq":"PF-25A","maqNombre":"Banco ajustable","foto":"img/card-PF-25A.webp","full":"img/maq-PF-25A.webp","pausa":"60 a 75 s (sugerida)","pasos":["Parte con una mancuerna a cada lado, palmas hacia adentro y brazos estirados.","Con los codos a los lados, sube una mancuerna y gira el antebrazo hasta dejarlo vertical, con la palma hacia el hombro. Baja y repite con el otro brazo, alternando."],"alt":"","extra":"También puedes hacer ambas a la vez. Cuando el codo está bien flexionado, puede adelantarse un poco, sin pasar de la vertical del antebrazo.","fuente_nombre":"ExRx.net — Dumbbell Curl","fuente_url":"https://exrx.net/WeightExercises/Biceps/DBCurl","series":4,"warmup":0,"descanso":60,"video":{"id":"OLF39uJo9YM","titulo":"Bíceps alterno con mancuernas","canal":"Canal del video","duracion":122,"match":"tipo","nota":"Curl alterno con mancuernas, el mismo ejercicio. Dura 2:02."}},"peso-muerto":{"id":"peso-muerto","nombre":"Peso muerto con barra","tarea":"4 series de 15 repeticiones","maq":"PF-12","maqNombre":"Rack de sentadilla","foto":"img/card-PF-12.webp","full":"img/maq-PF-12.webp","pausa":"90 a 120 s (sugerida)","pasos":["Con los pies bajo la barra, agáchate y agárrala al ancho de hombros, con la espalda lista y firme.","Extiende rodillas y caderas para levantar la barra hasta quedar de pie. Baja con control y repite."],"alt":"","extra":"La barra debe subir cerca de las piernas. No redondees la lumbar. Si no estás seguro de la postura, pide a un entrenador que te mire la primera serie.","fuente_nombre":"ExRx.net — Barbell Deadlift","fuente_url":"https://exrx.net/WeightExercises/GluteusMaximus/BBDeadlift","series":4,"warmup":0,"descanso":90,"video":{"id":"0XL4cZR2Ink","titulo":"Cómo hacer el peso muerto con seguridad (en 5 pasos)","canal":"Canal del video","duracion":55,"match":"tipo","nota":"Peso muerto con barra, el mismo tipo de levantamiento."}},"femoral-ts":{"id":"femoral-ts","nombre":"Femoral tumbado o sentado","tarea":"4 series de 20 repeticiones","maq":"PF-14","maqNombre":"Femoral tumbado","foto":"img/card-PF-14.webp","full":"img/maq-PF-14.webp","pausa":"60 a 75 s (sugerida)","pasos":["Tumbado: acuéstate boca abajo, con las rodillas justo más allá del borde del banco y los gemelos bajo el rodillo. Sujeta las agarraderas. Lleva el rodillo hacia la parte de atrás de los muslos flexionando las rodillas. Baja hasta estirar las rodillas.","Sentado: siéntate con la espalda en el respaldo, el rodillo detrás de los tobillos y el apoyo sobre los muslos. Flexiona las rodillas para llevar el rodillo hacia abajo o atrás, y regresa con control."],"alt":"El sentado está en la MoviFIT PF-41 o en la combinada PF-32.","extra":"En el tumbado, ExRx pide mantener el tronco en el banco para no hiperextender la lumbar.","fuente_nombre":"ExRx.net — Lever Lying Leg Curl y Lever Seated Leg Curl","fuente_url":"https://exrx.net/WeightExercises/Hamstrings/LVLyingLegCurl","series":4,"warmup":0,"descanso":60,"video":{"id":"kmtn5RJkvVE","titulo":"Curl de pierna acostado","canal":"Canal del video","duracion":108,"match":"tipo","nota":"Femoral tumbado en máquina, una de las dos versiones de este ejercicio (también puede ser sentado)."}},"femoral-pie":{"id":"femoral-pie","nombre":"Femoral de pie","tarea":"4 series de 12 repeticiones por pierna","maq":"PF-35","maqNombre":"Femoral de pie","foto":"img/card-PF-35.webp","full":"img/maq-PF-35.webp","pausa":"60 a 75 s (sugerida)","pasos":["Colócate en la máquina con la pierna de trabajo entre los apoyos: el rodillo detrás de la pantorrilla y el apoyo delantero en la parte baja del muslo. Si hay agarraderas, sujétate. El peso queda en la pierna de apoyo; la de trabajo apenas despega el pie.","Lleva el rodillo hacia atrás del muslo flexionando la rodilla. Regresa hasta estirar la rodilla. Termina el lado y cambia."],"alt":"","extra":"En algunas máquinas puedes inclinarte un poco hacia adelante. Una flexión dorsal del tobillo ayuda al gemelo a colaborar en la flexión de rodilla.","fuente_nombre":"ExRx.net — Lever Standing Leg Curl","fuente_url":"https://exrx.net/WeightExercises/Hamstrings/LVStandingLegCurl","series":4,"warmup":0,"descanso":60,"video":{"id":"D8QfKhtgBIo","titulo":"Curl femoral de pie","canal":"TeamChorpa","duracion":36,"match":"tipo","nota":"Curl femoral de pie en máquina, el mismo tipo."}},"step":{"id":"step","nombre":"Step-up","tarea":"4 series de 12 repeticiones con cada pierna","maq":"PF-29","maqNombre":"Estación multifuncional","foto":"img/card-PF-29.webp","full":"img/maq-PF-29.webp","pausa":"75 a 90 s (sugerida)","pasos":["Ponte de pie con mancuernas a los lados, frente al costado del banco o del step.","Sube colocando un pie en la plataforma y extiende esa pierna hasta quedar de pie arriba. Baja con control y completa las repeticiones. Luego cambia de pierna."],"alt":"Usa el step que está delante de la estación MoviFIT, o un banco estable (PF-25A).","extra":"Empuja sobre todo con la pierna de arriba, no con un impulso de la de abajo. El banco o el step deben estar firmes.","fuente_nombre":"ExRx.net — Dumbbell Step-up","fuente_url":"https://exrx.net/WeightExercises/GluteusMaximus/DBStepUp","series":4,"warmup":0,"descanso":75,"video":{"id":"eQ6By2F449Q","titulo":"Step up básico sin carga","canal":"Pau Mérida","duracion":127,"match":"tipo","nota":"Subida al cajón o step, el mismo patrón. Dura 2:07; se muestra sin carga para afilar la técnica."}}}}</script>
   <canvas id="confetti"></canvas>
   <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261203d"></script>
+  <script src="phrases.js?v=20261203d"></script>
+  <script src="firebase-config.js?v=20261203d"></script>
+  <script src="cloud.js?v=20261203d"></script>
+  <script src="train.js?v=20261203d"></script>
 </body>
 </html>

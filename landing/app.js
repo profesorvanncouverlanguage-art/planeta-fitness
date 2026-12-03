@@ -272,6 +272,38 @@
 
   renderRacha();
 
+  window.PFRacha = {
+    snapshot(){
+      const st=load();
+      const d=new Date();
+      const setsAll=(()=>{ try{ return JSON.parse(localStorage.getItem("pf-ibague-series-v1"))||{}; }catch{ return {}; }})();
+      return {
+        days: st.days||{},
+        badges: st.badges||[],
+        longest: st.longest||0,
+        streak: currentStreak(st.days, d),
+        sets: setsAll.totalSets||0
+      };
+    },
+    markTodayIfNeeded(){
+      const t=new Date();
+      if(!isWeekday(t)) return false;
+      const k=iso(t);
+      const st=load();
+      if(st.days[k]) return false;
+      toggleDay(k, t.getDay());
+      document.dispatchEvent(new CustomEvent("pf:racha"));
+      return true;
+    },
+    setSetsTotal(n){
+      /* hook for cloud sync later */
+      if(window.PFCloud && window.PFCloud.enabled){
+        window.PFCloud.syncRacha().catch(()=>{});
+      }
+    },
+    render: renderRacha
+  };
+
   /* deep links: open detail if hash is an exercise or machine */
   function applyHash(){
     const h=location.hash.slice(1);
@@ -285,6 +317,7 @@
     det?.classList.add("open");
     requestAnimationFrame(()=> target.scrollIntoView({behavior:"smooth", block:"start"}));
   }
+  window.PFApplyHash = applyHash;
   window.addEventListener("hashchange", applyHash);
   window.addEventListener("load", ()=> setTimeout(applyHash, 80));
   applyHash();

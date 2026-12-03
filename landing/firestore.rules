@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function noEmail(data) {
+      return !data.keys().hasAny(['email', 'mail', 'correo']);
+    }
+
+    /* Cada usuario solo lee y escribe su documento. Sin email. */
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid) && noEmail(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    /* Ranking público, de solo lectura, sin email.
+       El dueño puede publicar únicamente campos seguros. */
+    match /ranking/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid)
+        && noEmail(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'streak', 'sets', 'updatedAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.streak is int
+        && request.resource.data.sets is int;
+      allow delete: if isOwner(uid);
+    }
+  }
+}

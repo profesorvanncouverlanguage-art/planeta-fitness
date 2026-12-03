@@ -1,7 +1,7 @@
 /* Aviso cálido de membresía en la landing. Se guarda solo en este navegador. */
 (function () {
   const KEY = "pf-ibague-mensualidad-v1";
-  const WA = "https://wa.me/573173863239";
+  const WA = "https://wa.me/573105676981";
   const $ = (s, r = document) => r.querySelector(s);
   const form = $("#dues-form");
   const msg = $("#dues-msg");

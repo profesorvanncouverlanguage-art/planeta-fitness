@@ -52,7 +52,7 @@
     if (!data.vence) {
       msg.hidden = false;
       msg.className = "dues-msg";
-      msg.textContent = "Escribe tu nombre y hasta cuándo tienes membresía. Lo guardamos en este celular, para recordarte con cariño cuándo renovar.";
+      msg.textContent = "Escribe tu nombre y la fecha en que vence.";
       return;
     }
     const n = daysUntil(data.vence);
@@ -80,7 +80,7 @@
       const a = $("#dues-wa");
       if (a) {
         a.href = waHref(data.nombre);
-        a.textContent = n < 0 || n <= 5 ? "Renovar por WhatsApp" : "Escríbenos por WhatsApp";
+        a.textContent = n < 0 || n <= 5 ? "Renovar" : "WhatsApp";
       }
     }
   }

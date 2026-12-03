@@ -311,7 +311,7 @@
     if(!indFull || !indBtn) return;
     indFull.hidden = !on;
     indBtn.setAttribute("aria-expanded", String(!!on));
-    indBtn.textContent = on ? "Ocultar la versión completa" : "Leer todas las indicaciones";
+    indBtn.textContent = on ? "Ocultar" : "Ver todo";
     if(on && scroll){
       requestAnimationFrame(()=> indFull.scrollIntoView({behavior:"smooth", block:"start"}));
     }
@@ -324,6 +324,7 @@
   function applyHash(){
     const h=location.hash.slice(1);
     if(!h) return;
+    if(/^maq-/.test(h) && window.PFOpenMaq && window.PFOpenMaq(h.slice(4))) return;
     if(h==="indicaciones-completas") showIndFull(true, false);
     const target=document.getElementById(h);
     if(!target) return;

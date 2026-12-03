@@ -7,6 +7,7 @@
   const DATA = JSON.parse(DATA_EL.textContent);
   const EX = DATA.exercises || {};
   const DAYS = DATA.days || [];
+  const MACH = DATA.machines || {};
   const PERFIL_KEY = "pf-ibague-perfil-v1";
   const SETS_KEY = "pf-ibague-series-v1";
   const MUSIC_DB = "pf-ibague-music-v1";
@@ -230,8 +231,7 @@
       dots += `<span class="set-dot ${cls}" title="${label}"></span>`;
     }
     row.innerHTML = `<span class="set-label">${done} / ${total}</span><span class="set-dots">${dots}</span>`;
-    const card = document.getElementById("ej-" + exid);
-    card?.classList.toggle("ex-done", done >= total);
+    $$(`article.ex[data-ex='${exid}']`).forEach((card) => card.classList.toggle("ex-done", done >= total));
     const btn = document.querySelector(`[data-fin-serie='${exid}']`);
     if (btn) btn.disabled = done >= total;
   }
@@ -385,12 +385,67 @@
       src.innerHTML = `Fuente: <a href="${ex.fuente_url}" target="_blank" rel="noopener noreferrer">${escapeHtml(ex.fuente_nombre || ex.fuente_url)}</a>`;
     }
     $("#modal-maq-link").href = `#maq-${ex.maq}`;
+    $("#modal-maq-link").dataset.maqOpen = ex.maq;
     syncModalSets(exid);
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
+    document.dispatchEvent(new CustomEvent("pf:modal", { detail: { exid } }));
     $("#ex-modal-close")?.focus();
   }
+
+  /* ---------- ficha de máquina (se abre al instante, sin saltar por la página) ---------- */
+  let maqFrom = null;
+  function openMaq(id, fromEx) {
+    const m = MACH[id];
+    const modal = $("#maq-modal");
+    if (!m || !modal) return false;
+    maqFrom = fromEx || null;
+    $("#maq-code").textContent = m.id + (m.marca ? " · " + m.marca : "");
+    $("#maq-title").textContent = m.nombre;
+    $("#maq-group").textContent = m.grupo || "";
+    $("#maq-nota").textContent = m.nota || "";
+    const fig = $("#maq-fig");
+    const img = $("#maq-photo");
+    const skel = $("#maq-skel");
+    fig.classList.add("is-loading");
+    fig.classList.remove("is-error");
+    skel.textContent = "Cargando…";
+    let triedSmall = false;
+    img.onload = () => fig.classList.remove("is-loading");
+    img.onerror = () => {
+      if (!triedSmall && m.foto && img.getAttribute("src") !== m.foto) {
+        triedSmall = true;
+        img.src = m.foto;
+        return;
+      }
+      fig.classList.add("is-error");
+      skel.innerHTML = '<button type="button" class="chip" id="maq-retry">Reintentar</button>';
+      $("#maq-retry")?.addEventListener("click", () => openMaq(id, maqFrom));
+    };
+    img.alt = `${m.nombre} en Planeta Fitness Ibagué`;
+    img.removeAttribute("src");
+    img.src = m.full || m.foto;
+    if (img.complete && img.naturalWidth > 0) fig.classList.remove("is-loading");
+    const exBtn = $("#maq-ex");
+    const exid = (fromEx && EX[fromEx] && EX[fromEx].maq === id && fromEx) ||
+      Object.keys(EX).find((k) => EX[k].maq === id) || null;
+    if (exBtn) { exBtn.hidden = !exid; exBtn.dataset.exid = exid || ""; }
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+    $("#maq-close")?.focus();
+    return true;
+  }
+  function closeMaq() {
+    const modal = $("#maq-modal");
+    if (!modal) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    if (!$("#ex-modal")?.classList.contains("open")) document.body.classList.remove("modal-open");
+    if (/^#maq-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  }
+  window.PFOpenMaq = openMaq;
 
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -434,6 +489,22 @@
   }
 
   document.addEventListener("click", (e) => {
+    const mo = e.target.closest("[data-maq-open]");
+    if (mo) {
+      e.preventDefault();
+      const from = currentEx;
+      const id = mo.dataset.maqOpen || (from && EX[from] && EX[from].maq);
+      if (id) {
+        if (from) closeModal();
+        if (!openMaq(id, from)) location.hash = "#maq-" + id;
+      }
+      return;
+    }
+    const mcard = e.target.closest("article.maq");
+    if (mcard && mcard.dataset.maq && !e.target.closest("a")) {
+      openMaq(mcard.dataset.maq);
+      return;
+    }
     const fin = e.target.closest("[data-fin-serie]");
     if (fin && fin.dataset.finSerie) {
       e.preventDefault();
@@ -462,11 +533,18 @@
   $("#ex-modal")?.addEventListener("click", (e) => {
     if (e.target.id === "ex-modal") closeModal();
   });
-  $("#modal-maq-link")?.addEventListener("click", () => closeModal());
+  $("#maq-close")?.addEventListener("click", closeMaq);
+  $("#maq-close2")?.addEventListener("click", closeMaq);
+  $("#maq-modal")?.addEventListener("click", (e) => { if (e.target.id === "maq-modal") closeMaq(); });
+  $("#maq-ex")?.addEventListener("click", () => {
+    const id = $("#maq-ex").dataset.exid;
+    closeMaq();
+    if (id) openModal(id);
+  });
   $("#start-guided")?.addEventListener("click", () => {
     const id = firstIncomplete() || dayExerciseIds()[0];
     if (!id) { toast("Hoy no hay rutina oficial."); return; }
-    document.getElementById("ej-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    (document.querySelector(`.day-panel.active [data-ex='${id}']`) || document.getElementById("ej-" + id))?.scrollIntoView({ behavior: "smooth", block: "start" });
     openModal(id);
   });
   $("#close-day")?.addEventListener("click", () => closeDay(false));
@@ -475,7 +553,8 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if ($("#ex-modal")?.classList.contains("open")) closeModal();
+      if ($("#maq-modal")?.classList.contains("open")) closeMaq();
+      else if ($("#ex-modal")?.classList.contains("open")) closeModal();
       if ($("#name-gate")?.classList.contains("open") && loadPerfil().nombre) closeNameGate();
       $("#day-done")?.classList.remove("open");
     }
@@ -487,6 +566,10 @@
   function applyHash() {
     const h = location.hash.slice(1);
     if (!h) return;
+    if (h.startsWith("maq-") && MACH[h.slice(4)]) {
+      openMaq(h.slice(4));
+      return;
+    }
     const exid = h.startsWith("ej-") ? h.slice(3) : h.startsWith("det-") ? h.slice(4) : null;
     if (exid && EX[exid]) {
       openModal(exid);
@@ -651,12 +734,12 @@
       const el = $("#chrono-time");
       if (el) el.textContent = fmtDur(chrono.t);
     }, 1000);
-    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Pausar reloj de sesión");
+    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Pausar sesión");
   }
   function pauseChrono() {
     chrono.running = false;
     clearInterval(chrono.int);
-    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Seguir reloj de sesión");
+    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Seguir sesión");
   }
 
   restState.total = loadRestGoal();
@@ -711,7 +794,7 @@
     const box = $("#playlist");
     if (!box) return;
     if (!playlist.length) {
-      box.innerHTML = "<p class='muted'>Sube tus pistas o busca en Audius, un catálogo legal y gratuito.</p>";
+      box.innerHTML = "<p class='muted'>Busca o sube tu música.</p>";
       return;
     }
     box.innerHTML = playlist.map((t, i) =>

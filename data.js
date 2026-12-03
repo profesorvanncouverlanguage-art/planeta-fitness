@@ -3,7 +3,7 @@ window.PF_DATA={
  "gym": {
   "nombre": "Gimnasio Funcional Planeta Fitness",
   "ciudad": "Ibagué – Tolima, Colombia",
-  "direccion": "Cra. 8k N° 146 – 54 Barrio El Salado",
+  "direccion": "Cra. 8k N.° 146-54, Barrio El Salado",
   "celulares": [
    "317 386 3239",
    "310 567 6981"

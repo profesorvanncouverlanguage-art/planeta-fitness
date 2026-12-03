@@ -498,8 +498,27 @@
   window.addEventListener("hashchange", applyHash);
 
   /* ---------- cronómetro de descanso y reloj de sesión ---------- */
-  const restState = { t: 0, total: 60, running: false, int: null, mode: "rest" };
+  /* El visor arranca en 00:00. La duración elegida es la META.
+     Al pulsar Iniciar (o al terminar una serie) cuenta hacia arriba
+     hasta esa meta y avisa al llegar. Reiniciar vuelve a 00:00. */
+  const REST_KEY = "pf-ibague-descanso-v1";
+  const restState = { t: 0, total: 60, running: false, int: null, done: false };
   const chrono = { t: 0, running: false, int: null };
+
+  function loadRestGoal() {
+    try {
+      const n = Number((JSON.parse(localStorage.getItem(REST_KEY)) || {}).seconds);
+      if (Number.isFinite(n) && n >= 5 && n <= 99 * 60 + 59) return Math.round(n);
+    } catch (e) {}
+    return 60;
+  }
+  function saveRestGoal(sec) {
+    localStorage.setItem(REST_KEY, JSON.stringify({ seconds: sec }));
+  }
+  function fmtClock(s) {
+    s = Math.max(0, Math.round(Number(s) || 0));
+    return pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+  }
 
   function beep() {
     try {
@@ -525,21 +544,58 @@
     ring.style.strokeDashoffset = String(C * (1 - p));
   }
 
-  function renderRest() {
-    const lab = $("#rest-time");
-    if (lab) lab.textContent = fmtDur(Math.max(0, restState.t));
-    setRing(restState.total ? restState.t / restState.total : 0);
-    $("#rest-dock")?.classList.toggle("ticking", restState.running);
-    const toggle = $("#rest-toggle");
-    if (toggle) toggle.textContent = restState.running ? "Pausa" : "Seguir";
-    const dockLab = $("#dock-rest");
-    if (dockLab) dockLab.textContent = restState.t > 0 ? `Descanso ${fmtDur(Math.max(0, restState.t))}` : "Descanso";
-    if (restState.t > 0 || restState.running) $("#rest-dock")?.classList.add("show");
+  function syncRestInputs() {
+    const minEl = $("#rest-min");
+    const secEl = $("#rest-sec");
+    if (minEl && document.activeElement !== minEl) minEl.value = String(Math.floor(restState.total / 60));
+    if (secEl && document.activeElement !== secEl) secEl.value = String(restState.total % 60).padStart(2, "0");
+    $$("[data-rest-min]").forEach((b) => {
+      const sec = Number(b.dataset.restMin) * 60;
+      b.setAttribute("aria-pressed", sec === restState.total ? "true" : "false");
+    });
   }
 
-  function startRest(sec, { auto, exid } = {}) {
-    restState.total = Math.max(5, Number(sec) || 60);
-    restState.t = restState.total;
+  function setRestGoal(sec, { silent } = {}) {
+    const n = Math.round(Number(sec));
+    if (!Number.isFinite(n) || n < 5 || n > 99 * 60 + 59) {
+      if (!silent) toast("Elige un descanso entre 5 segundos y 99:59.");
+      return false;
+    }
+    restState.total = n;
+    saveRestGoal(n);
+    syncRestInputs();
+    if (restState.running && restState.t >= restState.total) finishRest(true);
+    else renderRest();
+    return true;
+  }
+
+  function renderRest() {
+    const lab = $("#rest-time");
+    if (lab) lab.textContent = fmtClock(restState.t);
+    const goal = $("#rest-goal");
+    if (goal) goal.textContent = fmtClock(restState.total);
+    setRing(restState.total ? Math.min(1, restState.t / restState.total) : 0);
+    const start = $("#rest-start");
+    const pause = $("#rest-pause");
+    if (start) start.disabled = restState.running;
+    if (pause) pause.disabled = !restState.running;
+    $("#rest-dock")?.classList.toggle("ticking", restState.running);
+    const dockLab = $("#dock-rest");
+    if (dockLab) {
+      dockLab.textContent = restState.running || restState.t > 0
+        ? `Descanso ${fmtClock(restState.t)} / ${fmtClock(restState.total)}`
+        : "Descanso";
+    }
+    if (restState.running || restState.t > 0) $("#rest-dock")?.classList.add("show");
+    else $("#rest-dock")?.classList.remove("show", "ticking");
+  }
+
+  function startRest(_sec, { exid } = {}) {
+    if (restState.running) return;
+    if (restState.done || restState.t >= restState.total) {
+      restState.t = 0;
+      restState.done = false;
+    }
     restState.exid = exid || restState.exid;
     restState.running = true;
     clearInterval(restState.int);
@@ -549,13 +605,27 @@
     if (!chrono.running && !chrono.t) startChrono();
   }
 
-  function tickRest() {
-    if (!restState.running) return;
-    restState.t -= 1;
+  function pauseRest() {
+    restState.running = false;
+    clearInterval(restState.int);
     renderRest();
-    if (restState.t <= 0) {
-      restState.running = false;
-      clearInterval(restState.int);
+  }
+
+  function resetRest() {
+    restState.running = false;
+    restState.done = false;
+    restState.t = 0;
+    clearInterval(restState.int);
+    renderRest();
+  }
+
+  function finishRest(fromGoalChange) {
+    restState.running = false;
+    restState.done = true;
+    restState.t = restState.total;
+    clearInterval(restState.int);
+    renderRest();
+    if (!fromGoalChange) {
       beep();
       toast("Se acabó el descanso.");
       if (pendingNext) {
@@ -564,6 +634,13 @@
         openModal(nxt);
       }
     }
+  }
+
+  function tickRest() {
+    if (!restState.running) return;
+    restState.t += 1;
+    if (restState.t >= restState.total) finishRest(false);
+    else renderRest();
   }
 
   function startChrono() {
@@ -575,35 +652,33 @@
       const el = $("#chrono-time");
       if (el) el.textContent = fmtDur(chrono.t);
     }, 1000);
-    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Pausar reloj");
+    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Pausar reloj de sesión");
   }
   function pauseChrono() {
     chrono.running = false;
     clearInterval(chrono.int);
-    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Seguir reloj");
+    $("#chrono-toggle") && ($("#chrono-toggle").textContent = "Seguir reloj de sesión");
   }
 
-  $$("[data-rest]").forEach((b) => {
-    b.addEventListener("click", () => startRest(Number(b.dataset.rest)));
+  restState.total = loadRestGoal();
+
+  $$("[data-rest-min]").forEach((b) => {
+    b.addEventListener("click", () => setRestGoal(Number(b.dataset.restMin) * 60));
   });
   $("#rest-custom-go")?.addEventListener("click", () => {
-    const n = Number($("#rest-custom")?.value);
-    if (n >= 5 && n <= 600) startRest(n);
-  });
-  $("#rest-toggle")?.addEventListener("click", () => {
-    if (!restState.t) return startRest(60);
-    restState.running = !restState.running;
-    if (restState.running) {
-      clearInterval(restState.int);
-      restState.int = setInterval(tickRest, 1000);
+    const m = Number($("#rest-min")?.value);
+    const s = Number($("#rest-sec")?.value);
+    if (!Number.isFinite(m) || !Number.isFinite(s) || m < 0 || s < 0 || s > 59) {
+      toast("Escribe los minutos y segundos del descanso.");
+      return;
     }
-    renderRest();
+    setRestGoal(m * 60 + s);
   });
+  $("#rest-start")?.addEventListener("click", () => startRest());
+  $("#rest-pause")?.addEventListener("click", pauseRest);
+  $("#rest-reset")?.addEventListener("click", resetRest);
   $("#rest-skip")?.addEventListener("click", () => {
-    restState.t = 0;
-    restState.running = false;
-    clearInterval(restState.int);
-    renderRest();
+    resetRest();
     if (pendingNext) {
       const nxt = pendingNext;
       pendingNext = null;
@@ -620,7 +695,7 @@
     if (el) el.textContent = "0:00";
   });
   $("#modal-rest")?.addEventListener("click", () => {
-    if (currentEx) startRest(EX[currentEx].descanso || 60, { exid: currentEx });
+    startRest(null, { exid: currentEx });
   });
 
   /* ---------- reproductor local + Audius ---------- */
@@ -798,6 +873,8 @@
   renderSaludo(true);
   renderPlaylist();
   restoreLocal();
+  renderRest();
+  syncRestInputs();
   if (!loadPerfil().nombre) openNameGate(false);
   setTimeout(applyHash, 100);
   document.addEventListener("pf:racha", () => renderSaludo(false));

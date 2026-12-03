@@ -524,3 +524,9 @@ html.pf-cloud [data-cloud]{display:block}
   .admin-table .acciones{flex-direction:column;align-items:stretch}
   .admin-modal-card{margin-top:16px;padding:18px 16px 20px}
 }
+
+.rest-custom-row label{display:flex;flex-direction:column;gap:4px}
+.rest-custom-row input{width:5.2rem;margin:0;text-align:center}
+.rest-colon{font-family:var(--font-d);font-size:1.8rem;line-height:1;color:var(--gold);padding-bottom:2px}
+.rest-actions{margin-top:4px}
+.rest-actions button:disabled{opacity:.45;cursor:default}

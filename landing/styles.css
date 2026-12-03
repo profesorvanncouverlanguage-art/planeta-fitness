@@ -422,3 +422,69 @@ html.pf-cloud [data-cloud]{display:block}
 @media print{
   .saludo-sec,.train-tools,.pf-dock,.gate,.ex-modal,.day-done,#musica,#cronometro{display:none!important}
 }
+
+
+/* ===== mensualidad (landing) ===== */
+.dues-sec{padding:8px 0 0}
+.dues-card{
+  background:var(--bg-3);border:1px solid var(--line);border-radius:22px;padding:22px 24px;
+}
+.dues-card h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 10px}
+.dues-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0 12px}
+.dues-form label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:.78rem;font-family:var(--font-s);letter-spacing:.08em;text-transform:uppercase}
+.dues-form input{background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;min-width:180px}
+.dues-msg{margin:0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);color:var(--ink);font-size:1.02rem;line-height:1.45}
+.dues-msg.dues-ok{border-color:rgba(61,207,142,.35);background:rgba(61,207,142,.08)}
+.dues-msg.dues-warn{border-color:rgba(224,176,58,.45);background:rgba(224,176,58,.1)}
+.dues-msg.dues-late{border-color:rgba(232,93,76,.45);background:rgba(232,93,76,.1);color:#f6d4cf}
+.dues-card.dues-late{border-color:rgba(232,93,76,.35)}
+.dues-card.dues-warn{border-color:rgba(224,176,58,.35)}
+
+/* ===== admin ===== */
+.admin-page{padding-top:var(--nav-h)}
+.admin-main{padding:36px 0 80px;min-height:70vh}
+.admin-login{display:flex;justify-content:center;padding-top:40px}
+.admin-login-card{width:min(480px,100%)}
+.admin-login-card h1{font-family:var(--font-d);font-size:clamp(3rem,8vw,4.4rem);margin:0 0 8px}
+.admin-login-card label{display:block;margin:10px 0 6px;font-size:.78rem;font-family:var(--font-s);letter-spacing:.1em;text-transform:uppercase}
+.admin-login-card code{color:var(--gold);font-size:.85em}
+.login-error{color:var(--danger);font-size:.9rem;margin:0 0 10px}
+.hidden{display:none!important}
+.demo-banner{
+  display:inline-block;margin:8px 0 10px;padding:8px 12px;border-radius:999px;
+  border:1px solid var(--gold);color:var(--gold-2);font-family:var(--font-s);
+  letter-spacing:.12em;text-transform:uppercase;font-size:.72rem;
+  background:rgba(224,176,58,.08);
+}
+.admin-dir{margin:0}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 22px}
+.kpi-card{background:var(--bg-3);border:1px solid var(--line);border-radius:22px;padding:18px 20px}
+.kpi-card.gold{background:linear-gradient(180deg,#1a160e,#110e09);border-color:var(--gold-dim)}
+.kpi-num{font-family:var(--font-d);font-size:clamp(2rem,4vw,3rem);line-height:.9;margin:6px 0}
+.kpi-num.ok{color:var(--ok)}
+.kpi-num.warn{color:var(--gold-2)}
+.kpi-num.danger{color:var(--danger)}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.admin-grid h2,.table-head h2{font-family:var(--font-d);font-size:1.8rem;margin:0 0 12px}
+.table-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.table-head select{background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 10px;margin-left:8px}
+.table-wrap{overflow:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.admin-table th{text-align:left;font-family:var(--font-s);letter-spacing:.1em;text-transform:uppercase;font-size:.68rem;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+.admin-table td{padding:10px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.st-pill{display:inline-block;padding:4px 8px;border-radius:999px;font-family:var(--font-s);letter-spacing:.08em;text-transform:uppercase;font-size:.65rem;border:1px solid var(--line)}
+.st-pill.al-dia{color:var(--ok);border-color:rgba(61,207,142,.35);background:rgba(61,207,142,.08)}
+.st-pill.por-vencer{color:var(--gold-2);border-color:var(--line);background:rgba(224,176,58,.1)}
+.st-pill.vencido{color:#f6d4cf;border-color:rgba(232,93,76,.35);background:rgba(232,93,76,.1)}
+.alert-row{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.alert-row span{color:var(--muted);font-size:.9rem}
+.alert-row.vencido strong{color:var(--danger)}
+.alert-row.por-vencer strong{color:var(--gold-2)}
+.footer-admin{color:var(--muted-2);font-size:.8rem}
+@media (max-width:900px){
+  .kpi-grid,.admin-grid{grid-template-columns:1fr 1fr}
+  .dues-form input{min-width:0;width:100%}
+}
+@media (max-width:560px){
+  .kpi-grid,.admin-grid{grid-template-columns:1fr}
+}

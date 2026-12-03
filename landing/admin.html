@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administración — Planeta Fitness Ibagué</title>
+  <meta name="description" content="Panel interno de mensualidades del Gym Planeta Fitness Ibagué.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#070706">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261203f">
+</head>
+<body class="admin-page">
+  <header class="nav solid" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/logo.webp" width="44" height="48" alt="Logo de Planeta Fitness">
+        <span class="brand-txt"><strong>Planeta Fitness</strong><span>Ibagué</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="index.html">Volver a la landing</a>
+        <button class="nav-cta" type="button" id="admin-salir">Salir</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="wrap admin-login" id="admin-login">
+      <div class="gate-card admin-login-card">
+        <p class="eyebrow">Panel interno</p>
+        <h1>Administración</h1>
+        <p>Mensualidades del templo. El acceso se cambia en <code>admin-config.js</code>. No es una clave de servidor: solo evita que el panel se abra de un vistazo en este navegador.</p>
+        <form id="admin-form">
+          <label class="muted" for="admin-user">Usuario</label>
+          <input id="admin-user" name="usuario" autocomplete="username" required>
+          <label class="muted" for="admin-pass">Contraseña</label>
+          <input id="admin-pass" name="contrasena" type="password" autocomplete="current-password" required>
+          <p class="login-error" id="login-error" hidden></p>
+          <div class="gate-actions">
+            <button class="btn btn-gold" type="submit">Entrar</button>
+            <a class="btn btn-ghost" href="index.html">Volver</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="wrap admin-panel hidden" id="admin-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Gym Planeta Fitness · Ibagué</p>
+          <h1>Mensualidades</h1>
+          <p class="demo-banner" role="status">Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
+          <p class="muted admin-dir">Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card gold">
+          <p class="eyebrow">Recaudado este mes</p>
+          <div class="kpi-num" id="kpi-total">—</div>
+          <p class="muted" id="kpi-total-sub">Pagos recibidos</p>
+        </article>
+        <article class="kpi-card">
+          <p class="eyebrow">Al día</p>
+          <div class="kpi-num ok" id="kpi-aldia">—</div>
+          <p class="muted">Miembros al corriente</p>
+        </article>
+        <article class="kpi-card">
+          <p class="eyebrow">Por vencer</p>
+          <div class="kpi-num warn" id="kpi-porvencer">—</div>
+          <p class="muted">En 5 días o menos</p>
+        </article>
+        <article class="kpi-card">
+          <p class="eyebrow">Vencidos</p>
+          <div class="kpi-num danger" id="kpi-vencidos">—</div>
+          <p class="muted">Mensualidad atrasada</p>
+        </article>
+      </div>
+
+      <div class="admin-grid">
+        <article class="train-card">
+          <h2>Alertas de vencimiento</h2>
+          <div id="admin-alertas"></div>
+        </article>
+        <article class="train-card">
+          <h2>Pagos recibidos este mes</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Miembro</th><th>Plan</th><th>Pagó el</th><th>Valor</th></tr>
+              </thead>
+              <tbody id="tabla-pagos"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <article class="train-card" style="margin-top:18px">
+        <div class="table-head">
+          <h2>Miembros activos</h2>
+          <label class="muted">Estado
+            <select id="filtro-estado">
+              <option value="todos">Todos</option>
+              <option value="al-dia">Al día</option>
+              <option value="por-vencer">Por vencer</option>
+              <option value="vencido">Vencidos</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Miembro</th>
+                <th>Plan</th>
+                <th>Último pago</th>
+                <th>Vence</th>
+                <th>Valor</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-miembros"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap legal">Panel interno de demostración. El ingreso no viaja a un servidor. Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
+  </footer>
+
+  <script src="admin-config.js?v=20261203f"></script>
+  <script src="admin.js?v=20261203f"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi cuenta — Planeta Fitness Ibagué</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#070706">
+  <link rel="icon" type="image/png" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261203m">
+</head>
+<body class="admin-page socios-page">
+  <header class="nav solid" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <img src="img/logo.webp" width="44" height="48" alt="Logo de Planeta Fitness">
+        <span class="brand-txt"><strong>Planeta Fitness</strong><span>Ibagué</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Principal">
+        <a href="index.html">Volver</a>
+        <button class="nav-cta" type="button" id="socio-salir" hidden>Salir</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <section class="wrap admin-login" id="socio-login">
+      <div class="gate-card admin-login-card">
+        <p class="eyebrow">Socios</p>
+        <h1>Mi cuenta</h1>
+        <p class="muted">Entra con tu usuario (tu celular) y tu contraseña.</p>
+        <form id="socio-login-form">
+          <label class="muted" for="socio-usuario">Usuario</label>
+          <input id="socio-usuario" name="usuario" autocomplete="username" inputmode="text" required>
+          <label class="muted" for="socio-clave">Contraseña</label>
+          <input id="socio-clave" name="clave" type="password" autocomplete="current-password" required>
+          <p class="login-error" id="socio-login-error" hidden></p>
+          <div class="gate-actions">
+            <button class="btn btn-gold" type="submit">Entrar</button>
+          </div>
+        </form>
+        <p class="muted" style="margin-top:14px;font-size:.85rem">¿Olvidaste tu contraseña? Pídele al gimnasio que la restablezca: <a href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer">WhatsApp 310 567 6981</a>.</p>
+      </div>
+    </section>
+
+    <section class="wrap admin-panel hidden" id="socio-panel">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Gym Planeta Fitness · Ibagué</p>
+          <h1 id="socio-hola">Hola</h1>
+        </div>
+      </div>
+      <div class="socio-cards">
+        <article class="train-card socio-estado" id="socio-estado-card">
+          <p class="eyebrow">Mi membresía</p>
+          <div class="socio-vence" id="socio-vence">—</div>
+          <p id="socio-estado-txt" class="socio-estado-txt"></p>
+          <p class="muted" id="socio-plan"></p>
+          <a class="btn btn-gold" id="socio-renovar" href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer" hidden>Renovar por WhatsApp</a>
+        </article>
+        <article class="train-card">
+          <p class="eyebrow">Mi usuario</p>
+          <div class="socio-user" id="socio-user">—</div>
+          <h2 style="margin-top:18px">Cambiar contraseña</h2>
+          <form id="socio-clave-form" class="dues-form">
+            <label>Contraseña actual
+              <input id="clave-actual" type="password" autocomplete="current-password" required>
+            </label>
+            <label>Nueva contraseña (mínimo 6 caracteres)
+              <input id="clave-nueva" type="password" autocomplete="new-password" minlength="6" required>
+            </label>
+            <label>Repite la nueva contraseña
+              <input id="clave-nueva2" type="password" autocomplete="new-password" minlength="6" required>
+            </label>
+            <button class="btn btn-gold" type="submit">Cambiar</button>
+          </form>
+          <p class="login-error" id="socio-clave-msg" hidden></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="firebase-config.js?v=20261203m"></script>
+  <script src="admin-logic.js?v=20261203m"></script>
+  <script src="socios.js?v=20261203m"></script>
+</body>
+</html>

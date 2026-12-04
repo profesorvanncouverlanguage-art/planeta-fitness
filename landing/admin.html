@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203j">
+  <link rel="stylesheet" href="styles.css?v=20261203m">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -111,6 +111,25 @@
         </article>
       </div>
 
+      <article class="train-card pay-card" style="margin-top:18px" id="card-medios">
+        <h2>Medios de pago</h2>
+        <div class="pay-grid">
+          <figure class="pay-qr">
+            <a href="img/qr-pago-breb.webp" target="_blank" rel="noopener"><img src="img/qr-pago-breb.webp" alt="QR de pago Bre-B Bancolombia de Gym Planeta Fitness" loading="lazy" width="600" height="1069"></a>
+            <figcaption>QR Bre-B · Llave: <strong>@gymplanetafitnes</strong></figcaption>
+          </figure>
+          <div>
+            <ul class="pay-methods" id="pay-methods">
+              <li><strong>QR</strong><span>Bre-B Bancolombia · llave @gymplanetafitnes</span></li>
+              <li><strong>Efectivo</strong><span>En recepción</span></li>
+              <li><strong>Nequi</strong></li>
+              <li><strong>Bancolombia</strong></li>
+              <li><strong>DaviPlata</strong></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
       <article class="train-card" style="margin-top:18px" id="card-ajustes">
         <h2>Ajustes</h2>
         <form id="form-config" class="dues-form">
@@ -136,6 +155,9 @@
       <article class="train-card" style="margin-top:18px">
         <div class="table-head">
           <h2>Socios</h2>
+          <label class="muted">Buscar
+            <input id="buscar-socio" type="search" placeholder="Nombre, celular o usuario" autocomplete="off">
+          </label>
           <label class="muted">Estado
             <select id="filtro-estado">
               <option value="todos">Todos</option>
@@ -151,6 +173,7 @@
               <tr>
                 <th>Socio</th>
                 <th>Contacto</th>
+                <th>Usuario</th>
                 <th>Plan</th>
                 <th>Vence</th>
                 <th>Valor</th>
@@ -236,9 +259,11 @@
         <label>Método
           <select id="pago-metodo">
             <option>Efectivo</option>
-            <option>Transferencia</option>
+            <option>QR</option>
             <option>Nequi</option>
-            <option>Daviplata</option>
+            <option>Bancolombia</option>
+            <option>DaviPlata</option>
+            <option>Transferencia</option>
             <option>Tarjeta</option>
             <option>Otro</option>
           </select>
@@ -280,9 +305,37 @@
     <div class="wrap legal">Panel interno. Sin Firebase, los socios se guardan en este navegador (localStorage); con Firebase configurado, en Firestore. Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
   </footer>
 
-  <script src="firebase-config.js?v=20261203j"></script>
-  <script src="admin-config.js?v=20261203j"></script>
-  <script src="admin-logic.js?v=20261203j"></script>
-  <script src="admin.js?v=20261203j"></script>
+  <!-- Restablecer contraseña de socio -->
+  <div class="admin-modal" id="modal-reset" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2>Restablecer contraseña</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-reset" aria-label="Cerrar">×</button>
+      </div>
+      <p id="reset-socio"></p>
+      <p>Usuario: <strong id="reset-usuario"></strong></p>
+      <div id="reset-pending" class="reset-box" hidden>
+        <p>Ya hay una solicitud pendiente (<span id="reset-pending-date"></span>). Puedes reemplazarla con una contraseña nueva.</p>
+      </div>
+      <label>Nueva contraseña temporal
+        <div class="reset-row">
+          <input id="reset-pass" type="text" autocomplete="off" spellcheck="false" readonly>
+          <button class="btn btn-ghost" type="button" id="reset-gen">Otra</button>
+          <button class="btn btn-ghost" type="button" id="reset-copy">Copiar</button>
+        </div>
+      </label>
+      <p class="muted">Al confirmar, la contraseña queda guardada cifrada como solicitud. Se aplica en Firebase cuando se procesan las solicitudes; hasta entonces sigue sirviendo la anterior. El socio podrá cambiarla después desde su cuenta.</p>
+      <p class="login-error" id="reset-msg" hidden></p>
+      <div class="gate-actions">
+        <button class="btn btn-gold" type="button" id="reset-save">Guardar solicitud</button>
+        <button class="btn btn-ghost" type="button" data-close-modal="modal-reset">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js?v=20261203m"></script>
+  <script src="admin-config.js?v=20261203m"></script>
+  <script src="admin-logic.js?v=20261203m"></script>
+  <script src="admin.js?v=20261203m"></script>
 </body>
 </html>

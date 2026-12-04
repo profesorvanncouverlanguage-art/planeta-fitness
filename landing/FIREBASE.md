@@ -159,3 +159,34 @@ Alternativa sin pasar a Blaze: un **cron de GitHub Actions** (gratis en reposito
 
 En iPhone y iPad, las notificaciones web solo funcionan a partir de **iOS / iPadOS 16.4**, y únicamente si la persona **agrega la página a la pantalla de inicio**. Lo documenta WebKit: [Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) y Apple: [Sending web push notifications in web apps and browsers](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers). Hace falta un manifiesto con `display: "standalone"` (ya está en `manifest.webmanifest`). En Safari, sin el ícono en inicio, el permiso de push no está disponible. En Android y escritorio, el navegador puede pedirlo sin ese paso.
 
+
+## Cuentas de socios (usuario y contraseña) — dic 2026
+
+**Esquema elegido: Firebase Auth con correo y contraseña, pero el socio nunca ve un correo.**
+- **Usuario** = su celular (10 dígitos). Si el socio no tiene celular en el Excel, o su celular lo comparte otra persona, el usuario es `nombre.apellido` (por ejemplo `carolina.paisa`).
+- Por dentro, ese usuario se convierte en el correo `usuario@socios.planetafitness.app` (un dominio que no recibe correo). Así Firebase Auth guarda la contraseña de forma segura y el socio solo escribe su usuario.
+- **Contraseña inicial**: 8 caracteres al azar (letras minúsculas y números, sin caracteres que se confundan como l/1/o/0). Cada socio puede cambiarla en `socios.html` → «Cambiar contraseña» (pide la actual).
+- No hay contraseñas en texto plano en Firestore ni en el repositorio. La lista para entregar está solo en el box: `/workspace/planeta-audit/credenciales-miembros.csv` (permisos 600).
+
+**Páginas**
+- `socios.html`: entrar, ver hasta cuándo tiene membresía (al día / por vencer / vencida) y cambiar la contraseña. Enlace «Mi cuenta» en el pie de la landing.
+
+**Colecciones nuevas**
+- `cuentas/{uid}`: `usuario`, `miembroId`, `nombrePila`, `fechaVencimiento`, `plan`. El socio solo puede leer la suya; el admin lee y escribe.
+- `reseteos/{uid}`: solicitudes de restablecimiento hechas desde el panel (botón «Clave» en cada socio). Guarda la contraseña nueva **cifrada** (RSA-OAEP, llave pública en `admin.js`). La llave privada está solo en el box (`/workspace/planeta-audit/claves/reset-private.pem`).
+- `miembros/{id}` suma `usuario` y `authUid`.
+
+**Restablecer la contraseña de un socio (admin)**
+1. En el panel, botón **Clave** → se genera una contraseña temporal → **Guardar solicitud**.
+2. Como el proyecto no tiene Cloud Functions (facturación desactivada), la solicitud se aplica desde el box con la sesión de Firebase CLI:
+   `python3 /workspace/plan-planeta-fitness/tools/procesar-reseteos.py`
+   El script descifra, cambia la contraseña en Firebase Auth y marca la solicitud como `aplicado`.
+3. Hasta que se procese, sigue sirviendo la contraseña anterior.
+
+**Medios de pago**
+El panel tiene la tarjeta «Medios de pago» con el QR Bre-B de Bancolombia (llave `@gymplanetafitnes`) y la lista QR, Efectivo, Nequi, Bancolombia y DaviPlata. El selector de «Registrar pago» incluye QR y Bancolombia. Los pagos importados del Excel quedaron con método «No indicado» porque la hoja no dice cómo pagó cada persona.
+
+**Importación del Excel de mensualidades (nov 2025 – oct 2026)**
+- 2.768 filas → 1.030 socios (se unieron variantes de nombre cuando el celular coincidía) y 2.697 pagos (se quitaron 31 filas repetidas con la misma fecha y 40 filas sin valor, que eran continuaciones de planes prepagados).
+- Vencimiento = fecha de pago + duración del plan (1 mes calendario; 15 días; 1 semana; 2 meses; 3 meses; 1 año; o «hasta <mes>» cuando el nombre lo dice). Si renueva antes de vencer (hasta 45 días antes), se suma desde el vencimiento anterior.
+- IDs deterministas (`xl-…`, `xp-…`) y escritura solo si no existe: volver a importar no duplica ni pisa datos.

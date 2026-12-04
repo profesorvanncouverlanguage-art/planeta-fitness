@@ -185,7 +185,8 @@
     return {
       id, nombre: d.nombre || "", telefono: d.telefono || "", correo: d.correo || "",
       plan: d.plan || "Básico", valor: Number(d.valorMensual) || 0,
-      vence: d.fechaVencimiento || "", inicio: d.fechaInicio || "", notas: d.notas || "", pagos: []
+      vence: d.fechaVencimiento || "", inicio: d.fechaInicio || "", notas: d.notas || "", pagos: [],
+      usuario: d.usuario || "", authUid: d.authUid || ""
     };
   }
   function memberToDoc(m, isNew) {
@@ -310,6 +311,7 @@
   const getMember = memberById;
   const logged = () => { try { return sessionStorage.getItem(SESSION) === "ok"; } catch { return false; } };
 
+  const normBusca = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   function render() {
     const cfg = STATE.config;
     const banner = $("#demo-banner");
@@ -366,13 +368,18 @@
     ).join("") || `<tr><td colspan="4">Todavía no hay pagos registrados este mes.</td></tr>`;
 
     const filtro = ($("#filtro-estado")?.value) || "todos";
-    const shown = rows.filter((r) => filtro === "todos" || r.est.id === filtro);
+    const q = normBusca(($("#buscar-socio")?.value) || "");
+    const qd = q.replace(/\D/g, "");
+    const shown = rows.filter((r) => (filtro === "todos" || r.est.id === filtro)
+      && (!q || normBusca(`${r.nombre} ${r.telefono} ${r.usuario}`).includes(q)
+        || (qd.length >= 3 && String(r.telefono).replace(/\D/g, "").includes(qd))));
     $("#tabla-miembros").innerHTML = shown.map((r) => {
       const plazo = r.est.days < 0 ? `Hace ${Math.abs(r.est.days)} d` : r.est.days === 0 ? "Hoy" : `En ${r.est.days} d`;
       const mail = r.correo ? `<div class="mini">${esc(r.correo)}</div>` : "";
       return `<tr data-id="${esc(r.id)}">
         <td>${esc(r.nombre)}</td>
         <td>${esc(r.telefono)}${mail}</td>
+        <td class="usuario-cell">${r.usuario ? `<code>${esc(r.usuario)}</code>` : `<span class="muted">—</span>`}</td>
         <td>${esc(r.plan)}</td>
         <td>${fmtFecha(r.vence)}</td>
         <td>${cop(r.valor)}</td>
@@ -381,11 +388,93 @@
           <button type="button" class="chip" data-act="editar" data-id="${esc(r.id)}">Editar</button>
           <button type="button" class="chip" data-act="pago" data-id="${esc(r.id)}">Pago</button>
           <button type="button" class="chip" data-act="pagado" data-id="${esc(r.id)}">Marcar pagado</button>
+          ${r.authUid ? `<button type="button" class="chip" data-act="reset" data-id="${esc(r.id)}">Clave</button>` : ""}
           <button type="button" class="chip" data-act="borrar" data-id="${esc(r.id)}">Eliminar</button>
         </td>
       </tr>`;
-    }).join("") || `<tr><td colspan="7">No hay socios todavía. Toca «Agregar socio» para empezar.</td></tr>`;
+    }).join("") || `<tr><td colspan="8">No hay socios todavía. Toca «Agregar socio» para empezar.</td></tr>`;
   }
+
+  /* ---------- Restablecer contraseña de un socio (solicitud cifrada) ---------- */
+  const RESET_PUB = `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmm5TRJA9tYSYgZOiIre0
+0hYokeXAL+NH8FrRSrS044/nJBjSZ/o0rUglmbmA2zBglq0eXZnfCX70t8GJyQEr
+ii9HCe0wUXhKWXtT9+t+WAMnBuN5e2yxSbPctGg+Xt6ulpkc0KA2TyDnDVFnQFtn
+XilKZ0UaSqqyRIFw6cOv0XyFQKd6qlKTctvDb9KiONnjkoBg/DQcXOZR5lYlx9Og
+hmQUgHgYknreiIeGU2g79NJgvmpc5Zc47+/RDSzDzTAT1x6kUCgybgrLOWUBL9fU
+0muuUpqQpHkVDPjkny/tpUvj3asVaeQdNJUeCRy3lrbVD1j0b3ebiPzySmNFokhJ
+lQIDAQAB
+-----END PUBLIC KEY-----`;
+  $("#buscar-socio")?.addEventListener("input", () => render());
+  let resetTarget = null;
+  function genPassword() {
+    const abc = "abcdefghjkmnpqrstuvwxyz23456789";
+    const buf = new Uint32Array(8);
+    crypto.getRandomValues(buf);
+    return Array.from(buf, (n) => abc[n % abc.length]).join("");
+  }
+  function pemToBuf(pem) {
+    const b64 = pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out.buffer;
+  }
+  async function encryptForReset(text) {
+    const key = await crypto.subtle.importKey("spki", pemToBuf(RESET_PUB), { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+    const ct = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, key, new TextEncoder().encode(text));
+    let bin = "";
+    new Uint8Array(ct).forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function resetMsg(t, err) {
+    const el = $("#reset-msg");
+    if (!el) return;
+    el.hidden = !t;
+    el.textContent = t || "";
+    el.classList.toggle("ok", !err);
+  }
+  async function openReset(id) {
+    const m = getMember(id);
+    if (!m || !m.authUid) return;
+    resetTarget = m;
+    $("#reset-socio").textContent = m.nombre;
+    $("#reset-usuario").textContent = m.usuario || "—";
+    $("#reset-pass").value = genPassword();
+    resetMsg("");
+    $("#reset-pending").hidden = true;
+    openModal("modal-reset");
+    if (FB && db) {
+      try {
+        const snap = await db.collection("reseteos").doc(m.authUid).get();
+        if (snap.exists && snap.data().estado === "pendiente") {
+          $("#reset-pending").hidden = false;
+          const t = snap.data().solicitadoEn;
+          $("#reset-pending-date").textContent = t && t.toDate ? t.toDate().toLocaleString("es-CO") : "";
+        }
+      } catch (e) {}
+    }
+  }
+  $("#reset-gen")?.addEventListener("click", () => { $("#reset-pass").value = genPassword(); });
+  $("#reset-copy")?.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("#reset-pass").value); resetMsg("Copiada."); }
+    catch (e) { resetMsg("No se pudo copiar.", true); }
+  });
+  $("#reset-save")?.addEventListener("click", async () => {
+    const m = resetTarget;
+    if (!m || !FB || !db) { resetMsg("Solo disponible con Firebase.", true); return; }
+    try {
+      const cifrada = await encryptForReset($("#reset-pass").value);
+      await db.collection("reseteos").doc(m.authUid).set({
+        miembroId: m.id, usuario: m.usuario || "", authUid: m.authUid,
+        claveCifrada: cifrada, estado: "pendiente",
+        solicitadoPor: (fbUser && fbUser.email) || "", solicitadoEn: ts()
+      });
+      resetMsg("Solicitud guardada. Entrégale esta contraseña al socio cuando se confirme que quedó aplicada.");
+    } catch (err) {
+      resetMsg("No se pudo guardar: " + (err.code || err.message), true);
+    }
+  });
 
   /* Ajustes (config/general) */
   function syncConfigForm() {
@@ -675,6 +764,7 @@
     if (!btn) return;
     const id = btn.dataset.id;
     const act = btn.dataset.act;
+    if (act === "reset") openReset(id);
     if (act === "editar") openSocio(id);
     if (act === "pago") openPago(id);
     if (act === "pagado") {

@@ -37,6 +37,21 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    /* Cuentas de socios: cuentas/{uid de Firebase Auth}.
+       El socio solo lee la suya (usuario, nombre y vencimiento). Solo el admin escribe. */
+    match /cuentas/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    /* Solicitudes de restablecimiento de contraseña hechas por el admin.
+       La contraseña nueva va CIFRADA con una llave pública (RSA-OAEP); la privada
+       no está en el sitio. Se procesan fuera del navegador. */
+    match /reseteos/{uid} {
+      allow read, write: if isAdmin();
+    }
+
     /* Consulta pública mínima desde la landing. El id es el hash del teléfono.
        Solo se puede leer UN documento si se conoce su id (get); no se puede listar.
        Contiene únicamente nombre de pila y fecha de vencimiento. */

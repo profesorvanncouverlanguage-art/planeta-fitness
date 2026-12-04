@@ -809,3 +809,28 @@ h2{font-size:clamp(2.6rem,7vw,5rem)}
 .train-tools{align-items:start}
 .train-bar p{flex:1 1 100%;order:3;margin:2px 0 0;font-size:1rem;color:var(--ink)}
 @media (max-width:640px){.hero-actions .btn-xl:not(.btn-gold){flex:1 1 calc(50% - 8px)}}
+
+/* ===== Medios de pago (admin) y cuenta del socio ===== */
+.pay-grid{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:22px;align-items:start;margin-top:12px}
+.pay-qr{margin:0}
+.pay-qr img{width:100%;border-radius:16px;border:1px solid var(--line)}
+.pay-qr figcaption{margin-top:8px;color:var(--muted);text-align:center}
+.pay-qr figcaption strong{color:var(--gold-2)}
+.pay-methods{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.pay-methods li{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line)}
+.pay-methods strong{font-family:var(--font-d);font-weight:400;font-size:1.8rem;letter-spacing:.04em;color:var(--gold-2);line-height:1}
+.pay-methods span{color:var(--muted);font-size:.9rem}
+.usuario-cell code{font-size:.9rem;color:var(--gold-2)}
+.reset-row{display:flex;gap:8px;align-items:center}
+.reset-row input{flex:1;font-size:1.3rem;letter-spacing:.12em}
+.reset-box{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:8px 0}
+.login-error.ok{color:var(--ok)}
+.socio-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.socio-vence{font-family:var(--font-d);font-size:clamp(2.2rem,6vw,3.4rem);line-height:1;color:var(--gold-2)}
+.socio-user{font-family:var(--font-d);font-size:2.4rem;letter-spacing:.06em;color:var(--ink)}
+.socio-estado-txt{font-size:1.1rem;color:var(--ink)}
+.socio-estado.ok{border-color:rgba(61,207,142,.5)}
+.socio-estado.soon{border-color:rgba(224,176,58,.7)}
+.socio-estado.missed{border-color:rgba(232,93,76,.6)}
+.socio-estado.missed .socio-vence{color:#ffb3a8}
+@media (max-width:760px){.pay-grid,.socio-cards{grid-template-columns:1fr}}

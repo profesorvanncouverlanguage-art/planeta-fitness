@@ -501,8 +501,24 @@
     stop();
     S.user = user;
     let snap = null;
-    try { snap = await db.collection("cuentas").doc(user.uid).get(); } catch (e) { snap = null; }
+    let lecturaFallo = false;
+    try { snap = await db.collection("cuentas").doc(user.uid).get(); } catch (e) {
+      lecturaFallo = true;
+      try { snap = await db.collection("cuentas").doc(user.uid).get({ source: "cache" }); } catch (e2) { snap = null; }
+    }
+    if (lecturaFallo && (!snap || !snap.exists)) {
+      show(false);
+      msg("#socio-login-error", "No se pudo cargar tu cuenta. Intenta de nuevo.");
+      return;
+    }
     if (!snap || !snap.exists) {
+      show(false);
+      msg("#socio-login-error", "Esta cuenta no es de socio. Si eres administrador, entra por el panel de administración.");
+      return;
+    }
+    const cuentaLeida = snap.data() || {};
+    const dueno = cuentaLeida.uid || cuentaLeida.authUid;
+    if (dueno && dueno !== user.uid) {
       show(false);
       msg("#socio-login-error", "Esta cuenta no es de socio. Si eres administrador, entra por el panel de administración.");
       await auth.signOut();

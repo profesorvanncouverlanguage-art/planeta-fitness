@@ -387,19 +387,27 @@
     $("#kpi-porvencer").textContent = String(porVencer.length);
     $("#kpi-vencidos").textContent = String(vencidos.length);
 
-    const alertas = [...porVencer, ...vencidos].sort((a, b) => a.est.days - b.est.days);
+    const proximos = porVencer.slice().sort((a, b) => a.est.days - b.est.days);
+    const vencidosRecientes = vencidos.slice().sort((a, b) => b.est.days - a.est.days);
     const box = $("#admin-alertas");
-    if (!alertas.length) {
+    const filaAlerta = (r) => {
+      const txt = r.est.days < 0
+        ? `Venció hace ${Math.abs(r.est.days)} día${Math.abs(r.est.days) === 1 ? "" : "s"} (${fmtFecha(r.vence)})`
+        : r.est.days === 0
+          ? "Vence hoy"
+          : `Vence en ${r.est.days} día${r.est.days === 1 ? "" : "s"} (${fmtFecha(r.vence)})`;
+      return `<div class="alert-row ${r.est.id}"><strong>${esc(r.nombre)}</strong><span>${txt} · ${cop(r.valor)}</span></div>`;
+    };
+    if (!proximos.length && !vencidosRecientes.length) {
       box.innerHTML = "<p class='muted'>No hay vencimientos próximos ni membresías vencidas.</p>";
     } else {
-      box.innerHTML = alertas.map((r) => {
-        const txt = r.est.days < 0
-          ? `Venció hace ${Math.abs(r.est.days)} día${Math.abs(r.est.days) === 1 ? "" : "s"} (${fmtFecha(r.vence)})`
-          : r.est.days === 0
-            ? "Vence hoy"
-            : `Vence en ${r.est.days} día${r.est.days === 1 ? "" : "s"} (${fmtFecha(r.vence)})`;
-        return `<div class="alert-row ${r.est.id}"><strong>${esc(r.nombre)}</strong><span>${txt} · ${cop(r.valor)}</span></div>`;
-      }).join("");
+      const bloqueProximos = proximos.length
+        ? `<h3 class="alertas-sub">Por vencer (${proximos.length})</h3>` + proximos.map(filaAlerta).join("")
+        : `<p class="muted">Nadie está por vencer en los próximos días.</p>`;
+      const bloqueVencidos = vencidosRecientes.length
+        ? `<details class="alertas-vencidos"><summary>Vencidos (${vencidosRecientes.length}), del más reciente al más antiguo</summary><div class="alertas-vencidos-lista">${vencidosRecientes.map(filaAlerta).join("")}</div></details>`
+        : "";
+      box.innerHTML = bloqueProximos + bloqueVencidos;
     }
 
     $("#tabla-pagos").innerHTML = cobrados.map((p) =>
@@ -1241,6 +1249,37 @@ lQIDAQAB
   }
   if (!FB) ["#card-verificar", "#card-pedidos", "#card-productos"].forEach((sel) => { const el = $(sel); if (el) el.hidden = true; });
   setInterval(() => { if (FB && fbUser) renderVerificar(); }, 60000);
+
+
+  /* ---------- pestañas del panel ---------- */
+  const ADMIN_TABS = ["inicio", "socios", "pagos", "rutinas", "tienda", "config"];
+  function showAdminTab(id) {
+    if (!ADMIN_TABS.includes(id)) id = "inicio";
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      const on = btn.dataset.adminTab === id;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-admin-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.adminPanel !== id;
+    });
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  }
+  document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => showAdminTab(btn.dataset.adminTab));
+  });
+  document.querySelectorAll("[data-admin-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filtro = btn.dataset.filtro;
+      const sel = $("#filtro-estado");
+      if (filtro && sel) {
+        sel.value = filtro;
+        sel.dispatchEvent(new Event("change"));
+      }
+      showAdminTab(btn.dataset.adminJump || "socios");
+    });
+  });
+  showAdminTab((location.hash || "").replace("#", "") || "inicio");
 
   /* ---------- arranque ---------- */
   setupLoginUI();

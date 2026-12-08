@@ -1009,3 +1009,20 @@ h2 .cart-count{vertical-align:middle;margin-left:6px}
 @media (max-width:900px){.meal-grid{grid-template-columns:repeat(2,1fr)}.tiles-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:560px){.meal-grid{grid-template-columns:1fr}.pfx-actions .btn{flex:1 1 100%}.prod-buy{width:100%}}
 @media print{#comida,#mi-perfil,#tienda{display:none}}
+
+/* Panel de administración por pestañas */
+.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;position:sticky;top:72px;z-index:5;padding:8px 0;background:rgba(7,7,6,.92);backdrop-filter:blur(8px)}
+.admin-tab{appearance:none;border:1px solid var(--line);background:#100f0c;color:var(--ink);border-radius:999px;padding:10px 16px;font-family:var(--font-s);letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;cursor:pointer}
+.admin-tab.is-active{background:var(--gold);color:#1a1406;border-color:var(--gold)}
+.admin-tab-panel[hidden]{display:none!important}
+.alertas-prioridad{border-color:var(--gold-dim);margin-bottom:18px}
+.alertas-scroll{max-height:min(62vh,560px);overflow:auto;padding-right:6px}
+.alertas-sub{font-family:var(--font-d);font-size:1.35rem;margin:4px 0 6px;color:var(--gold-2)}
+.alertas-vencidos{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.alertas-vencidos summary{cursor:pointer;color:var(--muted);font-family:var(--font-s);letter-spacing:.06em;text-transform:uppercase;font-size:.78rem}
+.alertas-vencidos-lista{max-height:280px;overflow:auto;margin-top:8px}
+.socios-scroll,.pagos-scroll,.productos-scroll{max-height:min(68vh,720px);overflow:auto}
+@media (max-width:560px){
+  .admin-tabs{top:64px}
+  .admin-tab{flex:1 1 calc(50% - 8px);text-align:center}
+}

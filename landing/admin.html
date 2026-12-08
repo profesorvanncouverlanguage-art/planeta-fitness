@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261208b">
+  <link rel="stylesheet" href="styles.css?v=20261208f">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -52,71 +52,117 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">Gym Planeta Fitness · Ibagué</p>
-          <h1>Membresías</h1>
+          <h1>Administración</h1>
           <p class="demo-banner" id="demo-banner" hidden>Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
           <p class="muted admin-dir">Cra 14 # 146-52, Barrio El Salado, Ibagué — Tolima</p>
           <p class="muted" id="admin-modo"></p>
         </div>
       </div>
 
-      <div class="admin-toolbar">
-        <button class="btn btn-gold" type="button" id="btn-nuevo">Agregar socio</button>
-        <button class="btn btn-ghost" type="button" id="btn-exportar">Exportar JSON</button>
-        <label class="btn btn-ghost file-btn">Importar JSON
-          <input id="btn-importar" type="file" accept="application/json,.json">
-        </label>
-        <button class="btn btn-ghost" type="button" id="btn-migrar" hidden>Importar a Firestore los socios guardados en este navegador</button>
-        <button class="btn btn-ghost" type="button" id="btn-limpiar-demo">Borrar demostración y empezar en limpio</button>
-      </div>
+      <nav class="admin-tabs" id="admin-tabs" aria-label="Secciones del panel">
+        <button type="button" class="admin-tab is-active" data-admin-tab="inicio" aria-selected="true">Inicio</button>
+        <button type="button" class="admin-tab" data-admin-tab="socios" aria-selected="false">Socios y membresías</button>
+        <button type="button" class="admin-tab" data-admin-tab="pagos" aria-selected="false">Pagos</button>
+        <button type="button" class="admin-tab" data-admin-tab="rutinas" aria-selected="false">Rutinas</button>
+        <button type="button" class="admin-tab" data-admin-tab="tienda" aria-selected="false">Tienda</button>
+        <button type="button" class="admin-tab" data-admin-tab="config" aria-selected="false">Configuración</button>
+      </nav>
       <p class="muted" id="admin-toast-line" role="status"></p>
 
-      <div class="kpi-grid">
-        <article class="kpi-card gold">
-          <p class="eyebrow">Recaudado este mes</p>
-          <div class="kpi-num" id="kpi-total">—</div>
-          <p class="muted" id="kpi-total-sub">Pagos recibidos</p>
+      <div class="admin-tab-panel" data-admin-panel="inicio">
+        <article class="train-card alertas-prioridad" id="card-alertas">
+          <div class="table-head">
+            <h2>Alertas de vencimiento</h2>
+            <button class="btn btn-ghost" type="button" data-admin-jump="socios" data-filtro="por-vencer">Ver socios por vencer</button>
+          </div>
+          <p class="muted mini">Primero quienes están por vencer. La lista de vencidos queda en un recuadro con su propio desplazamiento, para no alargar toda la página.</p>
+          <div id="admin-alertas" class="alertas-scroll"></div>
         </article>
-        <article class="kpi-card">
-          <p class="eyebrow">Al día</p>
-          <div class="kpi-num ok" id="kpi-aldia">—</div>
-          <p class="muted">Membresía vigente</p>
-        </article>
-        <article class="kpi-card">
-          <p class="eyebrow">Por vencer</p>
-          <div class="kpi-num warn" id="kpi-porvencer">—</div>
-          <p class="muted" id="kpi-porvencer-sub">En 5 días o menos</p>
-        </article>
-        <article class="kpi-card">
-          <p class="eyebrow">Vencidos</p>
-          <div class="kpi-num danger" id="kpi-vencidos">—</div>
-          <p class="muted">Membresía vencida</p>
+
+        <div class="kpi-grid">
+          <article class="kpi-card gold">
+            <p class="eyebrow">Recaudado este mes</p>
+            <div class="kpi-num" id="kpi-total">—</div>
+            <p class="muted" id="kpi-total-sub">Pagos recibidos</p>
+          </article>
+          <article class="kpi-card">
+            <p class="eyebrow">Al día</p>
+            <div class="kpi-num ok" id="kpi-aldia">—</div>
+            <p class="muted">Membresía vigente</p>
+          </article>
+          <article class="kpi-card">
+            <p class="eyebrow">Por vencer</p>
+            <div class="kpi-num warn" id="kpi-porvencer">—</div>
+            <p class="muted" id="kpi-porvencer-sub">En 5 días o menos</p>
+          </article>
+          <article class="kpi-card">
+            <p class="eyebrow">Vencidos</p>
+            <div class="kpi-num danger" id="kpi-vencidos">—</div>
+            <p class="muted">Membresía vencida</p>
+          </article>
+        </div>
+
+        <article class="train-card verif-card" id="card-verificar">
+          <div class="table-head">
+            <h2>Por verificar <span class="cart-count" id="verif-count" hidden>0</span></h2>
+            <form class="dues-form verif-buscar" id="form-buscar-codigo">
+              <label>Código <input id="buscar-codigo" placeholder="PF-XXXX" maxlength="9" autocomplete="off" spellcheck="false"></label>
+              <button class="btn btn-ghost" type="submit">Buscar</button>
+            </form>
+          </div>
+          <p class="muted mini">Pagos con código PF-XXXX (mensualidad o tienda). Compara el monto y el código con la transferencia recibida y aprueba con un clic. Al aprobar una mensualidad se extiende el vencimiento un mes. Los códigos pendientes vencen a las 48 horas.</p>
+          <div class="verif-list" id="verif-list"><p class="muted">Sin pagos por verificar.</p></div>
+          <details class="verif-exp" id="verif-exp-wrap" hidden>
+            <summary>Expirados recientes (<span id="verif-exp-n">0</span>)</summary>
+            <div class="verif-list" id="verif-exp"></div>
+          </details>
         </article>
       </div>
 
-      <article class="train-card verif-card" id="card-verificar">
-        <div class="table-head">
-          <h2>Por verificar <span class="cart-count" id="verif-count" hidden>0</span></h2>
-          <form class="dues-form verif-buscar" id="form-buscar-codigo">
-            <label>Código <input id="buscar-codigo" placeholder="PF-XXXX" maxlength="9" autocomplete="off" spellcheck="false"></label>
-            <button class="btn btn-ghost" type="submit">Buscar</button>
-          </form>
+      <div class="admin-tab-panel" data-admin-panel="socios" hidden>
+        <div class="admin-toolbar">
+          <button class="btn btn-gold" type="button" id="btn-nuevo">Agregar socio</button>
+          <button class="btn btn-ghost" type="button" id="btn-exportar">Exportar JSON</button>
         </div>
-        <p class="muted mini">Pagos con código PF-XXXX (mensualidad o tienda). Compara el monto y el código con la transferencia recibida y aprueba con un clic. Al aprobar una mensualidad se extiende el vencimiento un mes. Los códigos pendientes vencen a las 48 horas.</p>
-        <div class="verif-list" id="verif-list"><p class="muted">Sin pagos por verificar.</p></div>
-        <details class="verif-exp" id="verif-exp-wrap" hidden>
-          <summary>Expirados recientes (<span id="verif-exp-n">0</span>)</summary>
-          <div class="verif-list" id="verif-exp"></div>
-        </details>
-      </article>
-
-      <div class="admin-grid">
         <article class="train-card">
-          <h2>Alertas de vencimiento</h2>
-          <div id="admin-alertas"></div>
+          <div class="table-head">
+            <h2>Socios</h2>
+            <label class="muted">Buscar
+              <input id="buscar-socio" type="search" placeholder="Nombre, celular o usuario" autocomplete="off">
+            </label>
+            <label class="muted">Estado
+              <select id="filtro-estado">
+                <option value="todos">Todos</option>
+                <option value="al-dia">Al día</option>
+                <option value="por-vencer">Por vencer</option>
+                <option value="vencido">Vencidos</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap socios-scroll">
+            <table class="admin-table" id="tabla-socios-wrap">
+              <thead>
+                <tr>
+                  <th>Socio</th>
+                  <th>Contacto</th>
+                  <th>Usuario</th>
+                  <th>Plan</th>
+                  <th>Vence</th>
+                  <th>Valor</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-miembros"></tbody>
+            </table>
+          </div>
         </article>
+      </div>
+
+      <div class="admin-tab-panel" data-admin-panel="pagos" hidden>
         <article class="train-card">
           <h2>Pagos recibidos este mes</h2>
-          <div class="table-wrap">
+          <div class="table-wrap pagos-scroll">
             <table class="admin-table">
               <thead>
                 <tr><th>Socio</th><th>Fecha</th><th>Método</th><th>Valor</th></tr>
@@ -125,125 +171,114 @@
             </table>
           </div>
         </article>
+
+        <article class="train-card pay-card" style="margin-top:18px" id="card-medios">
+          <h2>Medios de pago</h2>
+          <div class="pay-grid">
+            <figure class="pay-qr">
+              <a href="img/qr-pago-breb.webp" target="_blank" rel="noopener"><img src="img/qr-pago-breb.webp" alt="QR de pago Nequi y Bre-B de Gym Planeta Fitness" loading="lazy" width="600" height="1069"></a>
+              <figcaption>QR Nequi · Bre-B · Llave: <strong>@gymplanetafitnes</strong></figcaption>
+            </figure>
+            <div>
+              <ul class="pay-methods" id="pay-methods">
+                <li><strong>QR</strong><span>Bre-B Bancolombia · llave @gymplanetafitnes</span></li>
+                <li><strong>Efectivo</strong><span>En recepción</span></li>
+                <li><strong>Nequi</strong></li>
+              </ul>
+              <details class="medios-edit">
+                <summary class="btn btn-ghost">Editar datos de pago</summary>
+                <form id="form-medios" class="dues-form">
+                  <label>Llave Bre-B <input id="med-llave" maxlength="40" placeholder="@gymplanetafitnes"></label>
+                  <label>Nequi (celular) <input id="med-nequi" maxlength="20" inputmode="tel" placeholder="Pendiente"></label>
+                  <label>Titular Nequi <input id="med-nequi-titular" maxlength="60" placeholder="Pendiente"></label>
+                  <label>WhatsApp de pagos <input id="med-whatsapp" maxlength="15" inputmode="tel" placeholder="573105676981"></label>
+                  <label class="check"><input id="med-qr-monto" type="checkbox"> QR con monto exacto (experimental: actívalo solo después de probar un pago real)</label>
+                  <label class="wide">Contenido del QR Bre-B (EMVCo) <textarea id="med-qr-payload" rows="3" spellcheck="false"></textarea></label>
+                  <button class="btn btn-gold" type="submit">Guardar datos de pago</button>
+                </form>
+                <p class="muted mini">Estos datos los ven los socios en la pantalla de pago. No escribas números que no estén confirmados.</p>
+              </details>
+            </div>
+          </div>
+        </article>
       </div>
 
-      <article class="train-card pay-card" style="margin-top:18px" id="card-medios">
-        <h2>Medios de pago</h2>
-        <div class="pay-grid">
-          <figure class="pay-qr">
-            <a href="img/qr-pago-breb.webp" target="_blank" rel="noopener"><img src="img/qr-pago-breb.webp" alt="QR de pago Nequi y Bre-B de Gym Planeta Fitness" loading="lazy" width="600" height="1069"></a>
-            <figcaption>QR Nequi · Bre-B · Llave: <strong>@gymplanetafitnes</strong></figcaption>
-          </figure>
-          <div>
-            <ul class="pay-methods" id="pay-methods">
-              <li><strong>QR</strong><span>Bre-B Bancolombia · llave @gymplanetafitnes</span></li>
-              <li><strong>Efectivo</strong><span>En recepción</span></li>
-              <li><strong>Nequi</strong></li>
-            </ul>
-            <details class="medios-edit">
-              <summary class="btn btn-ghost">Editar datos de pago</summary>
-              <form id="form-medios" class="dues-form">
-                <label>Llave Bre-B <input id="med-llave" maxlength="40" placeholder="@gymplanetafitnes"></label>
-                <label>Nequi (celular) <input id="med-nequi" maxlength="20" inputmode="tel" placeholder="Pendiente"></label>
-                <label>Titular Nequi <input id="med-nequi-titular" maxlength="60" placeholder="Pendiente"></label>
-                <label>WhatsApp de pagos <input id="med-whatsapp" maxlength="15" inputmode="tel" placeholder="573105676981"></label>
-                <label class="check"><input id="med-qr-monto" type="checkbox"> QR con monto exacto (experimental: actívalo solo después de probar un pago real)</label>
-                <label class="wide">Contenido del QR Bre-B (EMVCo) <textarea id="med-qr-payload" rows="3" spellcheck="false"></textarea></label>
-                <button class="btn btn-gold" type="submit">Guardar datos de pago</button>
-              </form>
-              <p class="muted mini">Estos datos los ven los socios en la pantalla de pago. No escribas números que no estén confirmados.</p>
-            </details>
+      <div class="admin-tab-panel" data-admin-panel="rutinas" hidden>
+        <article class="train-card">
+          <h2>Rutinas</h2>
+          <p class="muted">Las rutinas no se editan desde este panel. Se ven en la landing y se cambian en el archivo de la página, no aquí.</p>
+          <p><a class="btn btn-ghost" href="index.html#rutina">Ver la rutina en la landing</a></p>
+        </article>
+      </div>
+
+      <div class="admin-tab-panel" data-admin-panel="tienda" hidden>
+        <article class="train-card" id="card-pedidos">
+          <div class="table-head">
+            <h2>Pedidos de la tienda</h2>
+            <label class="muted">Mostrar
+              <select id="filtro-pedidos">
+                <option value="activos">Pendientes y pagados</option>
+                <option value="todos">Todos</option>
+              </select>
+            </label>
           </div>
-        </div>
-      </article>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Fecha</th><th>Socio</th><th>Productos</th><th>Total</th><th>Código</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="tabla-pedidos"></tbody>
+            </table>
+          </div>
+        </article>
 
-      <article class="train-card" style="margin-top:18px" id="card-ajustes">
-        <h2>Ajustes</h2>
-        <form id="form-config" class="dues-form">
-          <label>Días de alerta antes de vencer
-            <input id="cfg-dias" type="number" min="0" max="60" required>
-          </label>
-          <label>Duración del mes
-            <select id="cfg-modo">
-              <option value="calendario">Mes calendario (mismo día del mes siguiente)</option>
-              <option value="dias">Número fijo de días</option>
-            </select>
-          </label>
-          <label>Días por mes (si es fijo)
-            <input id="cfg-duracion" type="number" min="1" max="366" required>
-          </label>
-          <label>Valor mensual por defecto (COP)
-            <input id="cfg-valor" type="number" min="0" step="1000" required>
-          </label>
-          <button class="btn btn-gold" type="submit">Guardar ajustes</button>
-        </form>
-      </article>
+        <article class="train-card" style="margin-top:18px" id="card-productos">
+          <div class="table-head">
+            <h2>Tienda: productos</h2>
+            <button class="btn btn-gold" type="button" id="btn-nuevo-producto">Agregar producto</button>
+          </div>
+          <p class="muted mini">Los productos marcados «Precio de ejemplo» muestran ese aviso en la tienda. Cambia el precio real y desmarca la casilla cuando lo tengas.</p>
+          <div class="table-wrap productos-scroll">
+            <table class="admin-table">
+              <thead><tr><th></th><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="tabla-productos"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
 
-      <article class="train-card" style="margin-top:18px">
-        <div class="table-head">
-          <h2>Socios</h2>
-          <label class="muted">Buscar
-            <input id="buscar-socio" type="search" placeholder="Nombre, celular o usuario" autocomplete="off">
-          </label>
-          <label class="muted">Estado
-            <select id="filtro-estado">
-              <option value="todos">Todos</option>
-              <option value="al-dia">Al día</option>
-              <option value="por-vencer">Por vencer</option>
-              <option value="vencido">Vencidos</option>
-            </select>
-          </label>
-        </div>
-        <div class="table-wrap">
-          <table class="admin-table" id="tabla-socios-wrap">
-            <thead>
-              <tr>
-                <th>Socio</th>
-                <th>Contacto</th>
-                <th>Usuario</th>
-                <th>Plan</th>
-                <th>Vence</th>
-                <th>Valor</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="tabla-miembros"></tbody>
-          </table>
-        </div>
-      </article>
+      <div class="admin-tab-panel" data-admin-panel="config" hidden>
+        <article class="train-card" id="card-ajustes">
+          <h2>Ajustes</h2>
+          <form id="form-config" class="dues-form">
+            <label>Días de alerta antes de vencer
+              <input id="cfg-dias" type="number" min="0" max="60" required>
+            </label>
+            <label>Duración del mes
+              <select id="cfg-modo">
+                <option value="calendario">Mes calendario (mismo día del mes siguiente)</option>
+                <option value="dias">Número fijo de días</option>
+              </select>
+            </label>
+            <label>Días por mes (si es fijo)
+              <input id="cfg-duracion" type="number" min="1" max="366" required>
+            </label>
+            <label>Valor mensual por defecto (COP)
+              <input id="cfg-valor" type="number" min="0" step="1000" required>
+            </label>
+            <button class="btn btn-gold" type="submit">Guardar ajustes</button>
+          </form>
+        </article>
 
-      <article class="train-card" style="margin-top:18px" id="card-pedidos">
-        <div class="table-head">
-          <h2>Pedidos de la tienda</h2>
-          <label class="muted">Mostrar
-            <select id="filtro-pedidos">
-              <option value="activos">Pendientes y pagados</option>
-              <option value="todos">Todos</option>
-            </select>
-          </label>
-        </div>
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead><tr><th>Fecha</th><th>Socio</th><th>Productos</th><th>Total</th><th>Código</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="tabla-pedidos"></tbody>
-          </table>
-        </div>
-      </article>
-
-      <article class="train-card" style="margin-top:18px" id="card-productos">
-        <div class="table-head">
-          <h2>Tienda: productos</h2>
-          <button class="btn btn-gold" type="button" id="btn-nuevo-producto">Agregar producto</button>
-        </div>
-        <p class="muted mini">Los productos marcados «Precio de ejemplo» muestran ese aviso en la tienda. Cambia el precio real y desmarca la casilla cuando lo tengas.</p>
-        <div class="table-wrap">
-          <table class="admin-table">
-            <thead><tr><th></th><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
-            <tbody id="tabla-productos"></tbody>
-          </table>
-        </div>
-      </article>
+        <article class="train-card" style="margin-top:18px">
+          <h2>Copias y datos</h2>
+          <div class="admin-toolbar">
+            <label class="btn btn-ghost file-btn">Importar JSON
+              <input id="btn-importar" type="file" accept="application/json,.json">
+            </label>
+            <button class="btn btn-ghost" type="button" id="btn-migrar" hidden>Importar a Firestore los socios guardados en este navegador</button>
+            <button class="btn btn-ghost" type="button" id="btn-limpiar-demo">Borrar demostración y empezar en limpio</button>
+          </div>
+        </article>
+      </div>
     </section>
   </main>
 
@@ -463,6 +498,6 @@
   <script src="admin-config.js?v=20261208b"></script>
   <script src="admin-logic.js?v=20261208b"></script>
   <script src="img-tools.js?v=20261208b"></script>
-  <script src="admin.js?v=20261208e"></script>
+  <script src="admin.js?v=20261208f"></script>
 </body>
 </html>

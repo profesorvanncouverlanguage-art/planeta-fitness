@@ -5,7 +5,8 @@ window.PF_DATA={
   "ciudad": "Ibagué – Tolima, Colombia",
   "direccion": "Cra 14 # 146-52, Barrio El Salado",
   "celulares": [
-   "310 567 6981"
+   "310 567 6981",
+   "317 386 3239"
   ]
  },
  "todosLosDias": [

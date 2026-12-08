@@ -568,7 +568,8 @@
     } catch (err) { msg("#socio-correo-msg", "No se pudo guardar (" + (err.code || err.message) + ")."); }
   });
 
-  $("#socio-clave-form").addEventListener("submit", async (e) => {
+  const socioClaveForm = $("#socio-clave-form");
+  if (socioClaveForm) socioClaveForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const actual = $("#clave-actual").value;
     const nueva = $("#clave-nueva").value;

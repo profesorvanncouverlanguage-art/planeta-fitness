@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261208f">
+  <link rel="stylesheet" href="styles.css?v=20261208h">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -55,12 +55,13 @@
           <h1>Administración</h1>
           <p class="demo-banner" id="demo-banner" hidden>Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
           <p class="muted admin-dir">Cra 14 # 146-52, Barrio El Salado, Ibagué — Tolima</p>
-          <p class="muted" id="admin-modo"></p>
+          <p class="muted mini" id="admin-modo"></p>
         </div>
       </div>
 
       <nav class="admin-tabs" id="admin-tabs" aria-label="Secciones del panel">
         <button type="button" class="admin-tab is-active" data-admin-tab="inicio" aria-selected="true">Inicio</button>
+        <button type="button" class="admin-tab" data-admin-tab="vencidos" aria-selected="false">Vencidos <span class="tab-count" id="tab-vencidos-n">0</span></button>
         <button type="button" class="admin-tab" data-admin-tab="socios" aria-selected="false">Socios y membresías</button>
         <button type="button" class="admin-tab" data-admin-tab="pagos" aria-selected="false">Pagos</button>
         <button type="button" class="admin-tab" data-admin-tab="rutinas" aria-selected="false">Rutinas</button>
@@ -70,15 +71,6 @@
       <p class="muted" id="admin-toast-line" role="status"></p>
 
       <div class="admin-tab-panel" data-admin-panel="inicio">
-        <article class="train-card alertas-prioridad" id="card-alertas">
-          <div class="table-head">
-            <h2>Alertas de vencimiento</h2>
-            <button class="btn btn-ghost" type="button" data-admin-jump="socios" data-filtro="por-vencer">Ver socios por vencer</button>
-          </div>
-          <p class="muted mini">Primero quienes están por vencer. La lista de vencidos queda en un recuadro con su propio desplazamiento, para no alargar toda la página.</p>
-          <div id="admin-alertas" class="alertas-scroll"></div>
-        </article>
-
         <div class="kpi-grid">
           <article class="kpi-card gold">
             <p class="eyebrow">Recaudado este mes</p>
@@ -102,6 +94,29 @@
           </article>
         </div>
 
+        <article class="train-card alertas-prioridad" id="card-alertas">
+          <div class="table-head">
+            <h2>Alertas de vencimiento</h2>
+            <button class="btn btn-ghost" type="button" data-admin-jump="socios" data-filtro="por-vencer">Ver socios por vencer</button>
+            <button class="btn btn-ghost" type="button" data-admin-jump="vencidos">Ver vencidos</button>
+          </div>
+          <p class="muted mini">Quienes están por vencer, primero. Los vencidos viven en su propia pestaña.</p>
+          <div id="admin-alertas" class="alertas-scroll"></div>
+        </article>
+
+        <article class="train-card activos-card" id="card-activos">
+          <div class="table-head">
+            <h2>Socios activos <span class="cart-count" id="activos-count">0</span></h2>
+            <button class="btn btn-ghost" type="button" data-admin-jump="socios" data-filtro="activos">Ver todos los activos</button>
+          </div>
+          <div class="table-wrap activos-scroll">
+            <table class="admin-table activos-table">
+              <thead><tr><th>Socio</th><th>Plan</th><th>Vence</th><th>Estado</th></tr></thead>
+              <tbody id="tabla-activos"></tbody>
+            </table>
+          </div>
+        </article>
+
         <article class="train-card verif-card" id="card-verificar">
           <div class="table-head">
             <h2>Por verificar <span class="cart-count" id="verif-count" hidden>0</span></h2>
@@ -119,6 +134,29 @@
         </article>
       </div>
 
+      <div class="admin-tab-panel" data-admin-panel="vencidos" hidden>
+        <article class="train-card venc-card">
+          <div class="table-head">
+            <h2>Socios vencidos <span class="cart-count" id="venc-count">0</span></h2>
+            <label class="muted">Buscar
+              <input id="buscar-vencido" type="search" placeholder="Nombre o celular" autocomplete="off">
+            </label>
+          </div>
+          <p class="muted mini" id="venc-resumen">Solo membresías vencidas, de la más reciente a la más antigua.</p>
+          <div class="table-wrap venc-scroll">
+            <table class="admin-table venc-table">
+              <thead>
+                <tr><th>Socio</th><th>Vencimiento</th><th>Días vencido</th><th>Acción</th></tr>
+              </thead>
+              <tbody id="tabla-vencidos"></tbody>
+            </table>
+          </div>
+          <div class="venc-more" id="venc-more" hidden>
+            <button class="btn btn-ghost" type="button" id="venc-mas">Mostrar más</button>
+          </div>
+        </article>
+      </div>
+
       <div class="admin-tab-panel" data-admin-panel="socios" hidden>
         <div class="admin-toolbar">
           <button class="btn btn-gold" type="button" id="btn-nuevo">Agregar socio</button>
@@ -132,7 +170,8 @@
             </label>
             <label class="muted">Estado
               <select id="filtro-estado">
-                <option value="todos">Todos</option>
+                <option value="activos" selected>Activos (al día y por vencer)</option>
+                <option value="todos">Todos, incluidos vencidos</option>
                 <option value="al-dia">Al día</option>
                 <option value="por-vencer">Por vencer</option>
                 <option value="vencido">Vencidos</option>
@@ -498,6 +537,6 @@
   <script src="admin-config.js?v=20261208b"></script>
   <script src="admin-logic.js?v=20261208b"></script>
   <script src="img-tools.js?v=20261208b"></script>
-  <script src="admin.js?v=20261208f"></script>
+  <script src="admin.js?v=20261208h"></script>
 </body>
 </html>

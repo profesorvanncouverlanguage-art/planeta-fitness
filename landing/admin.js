@@ -351,6 +351,7 @@
   const logged = () => { try { return sessionStorage.getItem(SESSION) === "ok"; } catch { return false; } };
 
   const normBusca = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const VENC = { limit: 100 };
   function render() {
     const cfg = STATE.config;
     const banner = $("#demo-banner");
@@ -405,10 +406,51 @@
         ? `<h3 class="alertas-sub">Por vencer (${proximos.length})</h3>` + proximos.map(filaAlerta).join("")
         : `<p class="muted">Nadie está por vencer en los próximos días.</p>`;
       const bloqueVencidos = vencidosRecientes.length
-        ? `<details class="alertas-vencidos"><summary>Vencidos (${vencidosRecientes.length}), del más reciente al más antiguo</summary><div class="alertas-vencidos-lista">${vencidosRecientes.map(filaAlerta).join("")}</div></details>`
+        ? `<div class="alertas-venc-resumen"><span><strong>${vencidosRecientes.length}</strong> socio${vencidosRecientes.length === 1 ? "" : "s"} con membresía vencida</span><button class="btn btn-gold" type="button" data-admin-jump="vencidos">Ver vencidos</button></div>
+           <details class="alertas-vencidos"><summary>Vista rápida: los 8 vencidos más recientes</summary><div class="alertas-vencidos-lista">${vencidosRecientes.slice(0, 8).map(filaAlerta).join("")}</div></details>`
         : "";
       box.innerHTML = bloqueProximos + bloqueVencidos;
     }
+
+
+    /* Inicio: socios activos */
+    const activos = rows.filter((r) => r.est.id !== "vencido").sort((a, b) => a.est.days - b.est.days);
+    const ac = $("#activos-count"); if (ac) ac.textContent = String(activos.length);
+    const ta = $("#tabla-activos");
+    if (ta) ta.innerHTML = activos.slice(0, 200).map((r) => {
+      const plazo = r.est.days === 0 ? "Hoy" : `En ${r.est.days} d`;
+      return `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(r.plan)}</td><td>${fmtFecha(r.vence)}</td><td><span class="st-pill ${r.est.id}">${r.est.label} · ${plazo}</span></td></tr>`;
+    }).join("") || `<tr><td colspan="4">Todavía no hay socios activos. Agrégalos en «Socios y membresías».</td></tr>`;
+
+    /* pestaña Vencidos */
+    const tabN = $("#tab-vencidos-n");
+    if (tabN) tabN.textContent = String(vencidos.length);
+    const qv = normBusca(($("#buscar-vencido")?.value) || "");
+    const qvd = qv.replace(/\D/g, "");
+    const vShown = vencidosRecientes.filter((r) => !qv || normBusca(`${r.nombre} ${r.telefono}`).includes(qv)
+      || (qvd.length >= 3 && String(r.telefono).replace(/\D/g, "").includes(qvd)));
+    const vVis = vShown.slice(0, VENC.limit);
+    const waNum = (t) => { let d = String(t || "").replace(/\D/g, ""); if (d.length === 10 && d[0] === "3") d = "57" + d; return d.length >= 11 ? d : ""; };
+    $("#venc-count").textContent = String(vencidos.length);
+    $("#venc-resumen").textContent = vencidos.length
+      ? `${qv ? `${vShown.length} de ${vencidos.length}` : vencidos.length} vencido${vShown.length === 1 ? "" : "s"} · de la membresía vencida más reciente a la más antigua${vShown.length > vVis.length ? ` · mostrando ${vVis.length}` : ""}.`
+      : "Solo membresías vencidas, de la más reciente a la más antigua.";
+    $("#tabla-vencidos").innerHTML = vVis.map((r) => {
+      const d = Math.abs(r.est.days);
+      const wa = waNum(r.telefono);
+      const msg = encodeURIComponent(`Hola ${r.nombre}, te escribimos de Planeta Fitness. Tu membresía venció el ${fmtFecha(r.vence)}. ¿Te ayudamos a renovarla?`);
+      return `<tr data-id="${esc(r.id)}">
+        <td><strong>${esc(r.nombre)}</strong>${r.telefono ? `<div class="mini muted">${esc(r.telefono)}</div>` : ""}</td>
+        <td>${fmtFecha(r.vence)}</td>
+        <td><span class="st-pill vencido">${d} día${d === 1 ? "" : "s"}</span></td>
+        <td class="acciones">
+          <button type="button" class="chip chip-gold" data-act="pago" data-id="${esc(r.id)}">Renovar</button>
+          ${wa ? `<a class="chip" href="https://wa.me/${wa}?text=${msg}" target="_blank" rel="noopener">Contactar</a>` : `<span class="muted mini">Sin celular</span>`}
+        </td>
+      </tr>`;
+    }).join("") || `<tr><td colspan="4">${vencidos.length ? "Ningún vencido coincide con la búsqueda." : "No hay socios vencidos. Todo al día."}</td></tr>`;
+    const more = $("#venc-more");
+    if (more) more.hidden = vShown.length <= vVis.length;
 
     $("#tabla-pagos").innerHTML = cobrados.map((p) =>
       `<tr><td>${esc(p.nombre)}</td><td>${fmtFecha(p.fecha)}</td><td>${esc(p.metodo)}${p.tipo === "pedido" ? " · Tienda" : ""}</td><td>${cop(p.monto)}</td></tr>`
@@ -417,7 +459,7 @@
     const filtro = ($("#filtro-estado")?.value) || "todos";
     const q = normBusca(($("#buscar-socio")?.value) || "");
     const qd = q.replace(/\D/g, "");
-    const shown = rows.filter((r) => (filtro === "todos" || r.est.id === filtro)
+    const shown = rows.filter((r) => (filtro === "todos" || (filtro === "activos" ? r.est.id !== "vencido" : r.est.id === filtro))
       && (!q || normBusca(`${r.nombre} ${r.telefono} ${r.usuario}`).includes(q)
         || (qd.length >= 3 && String(r.telefono).replace(/\D/g, "").includes(qd))));
     $("#tabla-miembros").innerHTML = shown.map((r) => {
@@ -984,6 +1026,7 @@ lQIDAQAB
     pend.sort((a, b) => (b.comprobante ? 1 : 0) - (a.comprobante ? 1 : 0) || tsMs(a.creadoEn) - tsMs(b.creadoEn));
     exp.sort((a, b) => tsMs(b.creadoEn) - tsMs(a.creadoEn));
     box.innerHTML = pend.map((c) => filaCodigo(c, false)).join("") || `<p class="muted">Sin pagos por verificar.</p>`;
+    const cv = $("#card-verificar"); if (cv) cv.classList.toggle("is-empty", !pend.length && !exp.length);
     const n = $("#verif-count");
     if (n) { n.hidden = !pend.length; n.textContent = String(pend.length); }
     $("#verif-exp-wrap").hidden = !exp.length;
@@ -1251,8 +1294,11 @@ lQIDAQAB
   setInterval(() => { if (FB && fbUser) renderVerificar(); }, 60000);
 
 
+  $("#buscar-vencido")?.addEventListener("input", () => { VENC.limit = 100; render(); });
+  $("#venc-mas")?.addEventListener("click", () => { VENC.limit += 100; render(); });
+
   /* ---------- pestañas del panel ---------- */
-  const ADMIN_TABS = ["inicio", "socios", "pagos", "rutinas", "tienda", "config"];
+  const ADMIN_TABS = ["inicio", "vencidos", "socios", "pagos", "rutinas", "tienda", "config"];
   function showAdminTab(id) {
     if (!ADMIN_TABS.includes(id)) id = "inicio";
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {

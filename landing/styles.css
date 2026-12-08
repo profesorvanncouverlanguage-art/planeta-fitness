@@ -1026,3 +1026,47 @@ h2 .cart-count{vertical-align:middle;margin-left:6px}
   .admin-tabs{top:64px}
   .admin-tab{flex:1 1 calc(50% - 8px);text-align:center}
 }
+
+/* pestaña Vencidos */
+.tab-count{display:inline-block;min-width:1.5em;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(224,86,86,.18);color:var(--danger);font-size:.72rem;letter-spacing:0}
+.admin-tab.is-active .tab-count{background:rgba(26,20,6,.2);color:#1a1406}
+.venc-scroll{max-height:min(66vh,640px);overflow:auto;border:1px solid var(--line-2);border-radius:12px}
+.venc-table thead th{position:sticky;top:0;background:#14120d;z-index:1}
+.venc-table td{padding:8px 10px}
+.venc-table .acciones{display:flex;gap:6px;flex-wrap:wrap}
+.venc-table a.chip{text-decoration:none;display:inline-flex;align-items:center}
+.chip.chip-gold{background:var(--gold);color:#1a1406;border-color:var(--gold)}
+.venc-more{text-align:center;margin-top:12px}
+@media(max-width:640px){.venc-table th:nth-child(2),.venc-table td:nth-child(2){font-size:.8rem}.venc-table .acciones{flex-direction:row}}
+
+/* limpieza del panel */
+.admin-main{padding:14px 0 70px}
+.admin-panel>.section-head{margin-bottom:10px}
+.admin-panel>.section-head .eyebrow{margin-bottom:2px}
+.admin-panel>.section-head h1{font-size:clamp(1.8rem,4vw,2.4rem);margin:0}
+.admin-panel .admin-dir,.admin-panel #admin-modo{margin:4px 0 0}
+.admin-panel .kpi-grid{margin:4px 0 16px}
+.alertas-scroll{max-height:min(46vh,420px)}
+.alertas-venc-resumen{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px solid rgba(232,93,76,.4);border-radius:14px;background:rgba(232,93,76,.07)}
+.alertas-venc-resumen strong{color:var(--danger);font-size:1.2rem}
+.activos-card{margin-bottom:18px}
+.activos-scroll{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line-2);border-radius:12px}
+.activos-table thead th{position:sticky;top:0;background:#14120d;z-index:1}
+.verif-card.is-empty{padding-top:14px;padding-bottom:14px}
+.verif-card.is-empty>.mini{display:none}
+.verif-card.is-empty .verif-list{margin-top:4px}
+.verif-card.is-empty .verif-list p{margin:0;font-size:.85rem}
+@media(max-width:640px){.admin-panel .kpi-grid{grid-template-columns:1fr 1fr;gap:10px}.admin-panel .kpi-card{padding:12px 14px}}
+.wrap.admin-panel{padding-top:6px;padding-bottom:0}
+.table-head input[type=search]{background:#0b0b09;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;min-width:200px}
+.table-head input[type=search]:focus{outline:none;border-color:var(--gold)}
+@media(max-width:640px){
+  .table-head label{display:block;width:100%}
+  .table-head input[type=search]{width:100%;margin-top:6px}
+  .venc-table th,.venc-table td{padding:8px 6px}
+  .venc-table th{font-size:.58rem;letter-spacing:.06em}
+  .venc-table td:first-child{max-width:36vw;overflow-wrap:break-word}
+  .venc-table .acciones{flex-direction:column!important;align-items:stretch;gap:5px}
+  .venc-table .chip{padding:6px 8px;font-size:.6rem}
+  .venc-table .st-pill{white-space:nowrap}
+}

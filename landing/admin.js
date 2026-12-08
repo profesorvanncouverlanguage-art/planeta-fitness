@@ -221,6 +221,19 @@
     }
   }
   const memberById = (id) => STATE.members.find((m) => m.id === id) || null;
+  /* La cuenta del socio (cuentas/{authUid}) refleja vencimiento, plan y valor para socios.html. */
+  function syncCuenta(batch, m, campos) {
+    if (!m || !m.authUid) return;
+    batch.set(db.collection("cuentas").doc(m.authUid), { ...campos, actualizadoEn: ts() }, { merge: true });
+  }
+  async function codigoLibre() {
+    for (let i = 0; i < 8; i++) {
+      const c = L.genCodigo();
+      const s = await db.collection("codigosPago").doc(c).get();
+      if (!s.exists) return c;
+    }
+    throw new Error("No se encontró un código libre");
+  }
 
   const fbBackend = {
     async saveMember(data) {
@@ -228,6 +241,7 @@
       const batch = db.batch();
       batch.set(db.collection("miembros").doc(data.id), memberToDoc(data, !prev), { merge: true });
       await syncVencimiento(batch, prev && prev.telefono, data);
+      if (prev && prev.authUid) syncCuenta(batch, prev, { fechaVencimiento: data.vence, plan: data.plan, valorMensual: Number(data.valor) || 0, nombrePila: L.primerNombre(data.nombre) });
       await batch.commit();
     },
     async deleteMember(id) {
@@ -241,15 +255,24 @@
       const m = memberById(socioId);
       if (!m) return null;
       const nuevaFecha = extender ? addMonth(m.vence) : m.vence;
+      /* Cada pago registrado en el panel también recibe su código PF-XXXX (ya verificado). */
+      const codigo = await codigoLibre();
       const batch = db.batch();
       batch.set(db.collection("pagos").doc(pago.id), {
         miembroId: m.id, nombreMiembro: m.nombre, monto: pago.monto, fecha: pago.fecha,
-        metodo: pago.metodo, extendioVencimiento: extender,
+        metodo: pago.metodo, extendioVencimiento: extender, codigoPago: codigo, tipo: "mensualidad",
         registradoPor: (fbUser && fbUser.email) || "", creadoEn: ts()
+      });
+      batch.set(db.collection("codigosPago").doc(codigo), {
+        codigo, uid: m.authUid || "", miembroId: m.id, usuario: m.usuario || "", nombre: L.primerNombre(m.nombre),
+        tipo: "mensualidad", concepto: "Pago registrado en recepción", monto: pago.monto, estado: "verificado",
+        pedidoId: "", origen: "admin", metodo: pago.metodo, pagoId: pago.id, vence: nuevaFecha,
+        creadoEn: ts(), verificadoEn: ts(), verificadoPor: (fbUser && fbUser.email) || ""
       });
       const upd = { fechaVencimiento: nuevaFecha, estadoPago: estadoDe(nuevaFecha).id, actualizadoEn: ts() };
       batch.update(db.collection("miembros").doc(m.id), upd);
       await syncVencimiento(batch, m.telefono, { ...m, vence: nuevaFecha });
+      syncCuenta(batch, m, { fechaVencimiento: nuevaFecha });
       await batch.commit();
       return nuevaFecha;
     },
@@ -274,7 +297,7 @@
       STATE.members = rawM.map((d) => { const m = memberFromDoc(d.id, d.data()); byId[m.id] = m; return m; });
       STATE.pagos = rawP.map((d) => {
         const p = d.data();
-        const row = { id: d.id, miembroId: p.miembroId, nombre: p.nombreMiembro || (byId[p.miembroId] || {}).nombre || "—", monto: Number(p.monto) || 0, fecha: p.fecha || "", metodo: p.metodo || "Otro", extendio: Boolean(p.extendioVencimiento) };
+        const row = { id: d.id, miembroId: p.miembroId, nombre: p.nombreMiembro || (byId[p.miembroId] || {}).nombre || "—", monto: Number(p.monto) || 0, fecha: p.fecha || "", metodo: p.metodo || "Otro", extendio: Boolean(p.extendioVencimiento), codigo: p.codigoPago || "", tipo: p.tipo || "" };
         if (byId[p.miembroId]) byId[p.miembroId].pagos.push(row);
         return row;
       });
@@ -283,6 +306,22 @@
     };
     unsubs.push(db.collection("miembros").onSnapshot((s) => { rawM = s.docs; rebuild(); }, fail));
     unsubs.push(db.collection("pagos").onSnapshot((s) => { rawP = s.docs; rebuild(); }, fail));
+    unsubs.push(db.collection("codigosPago").where("estado", "in", ["pendiente", "expirado"]).onSnapshot((s) => {
+      X.codigos = s.docs.map((d) => d.data());
+      renderVerificar();
+    }, fail));
+    unsubs.push(db.collection("pedidos").onSnapshot((s) => {
+      X.pedidos = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderPedidos(); renderVerificar();
+    }, fail));
+    unsubs.push(db.collection("productos").onSnapshot((s) => {
+      X.productos = s.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderProductos(); renderPedidos(); renderVerificar();
+    }, fail));
+    unsubs.push(db.collection("ajustesPublicos").doc("pagos").onSnapshot((s) => {
+      X.medios = s.exists ? s.data() : {};
+      renderMedios();
+    }, fail));
     unsubs.push(db.collection("config").doc("general").onSnapshot((s) => {
       STATE.config = L.normalizeConfig(s.exists ? s.data() : null);
       render();
@@ -364,7 +403,7 @@
     }
 
     $("#tabla-pagos").innerHTML = cobrados.map((p) =>
-      `<tr><td>${esc(p.nombre)}</td><td>${fmtFecha(p.fecha)}</td><td>${esc(p.metodo)}</td><td>${cop(p.monto)}</td></tr>`
+      `<tr><td>${esc(p.nombre)}</td><td>${fmtFecha(p.fecha)}</td><td>${esc(p.metodo)}${p.tipo === "pedido" ? " · Tienda" : ""}</td><td>${cop(p.monto)}</td></tr>`
     ).join("") || `<tr><td colspan="4">Todavía no hay pagos registrados este mes.</td></tr>`;
 
     const filtro = ($("#filtro-estado")?.value) || "todos";
@@ -388,7 +427,7 @@
           <button type="button" class="chip" data-act="editar" data-id="${esc(r.id)}">Editar</button>
           <button type="button" class="chip" data-act="pago" data-id="${esc(r.id)}">Pago</button>
           <button type="button" class="chip" data-act="pagado" data-id="${esc(r.id)}">Marcar pagado</button>
-          ${r.authUid ? `<button type="button" class="chip" data-act="reset" data-id="${esc(r.id)}">Clave</button>` : ""}
+          ${r.authUid ? `<button type="button" class="chip" data-act="reset" data-id="${esc(r.id)}">Clave</button><button type="button" class="chip" data-act="avance" data-id="${esc(r.id)}">Avance</button>` : ""}
           <button type="button" class="chip" data-act="borrar" data-id="${esc(r.id)}">Eliminar</button>
         </td>
       </tr>`;
@@ -602,7 +641,7 @@ lQIDAQAB
     $("#pago-extender").checked = true;
     const hist = (m.pagos || []).slice().sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
     $("#pago-historial").innerHTML = hist.map((p) =>
-      `<tr><td>${fmtFecha(p.fecha)}</td><td>${esc(p.metodo)}</td><td>${cop(p.monto)}</td><td>${p.extendio ? "Extendió 1 mes" : ""}</td></tr>`
+      `<tr><td>${fmtFecha(p.fecha)}</td><td>${esc(p.metodo)}${p.codigo ? ` <code class="mini">${esc(p.codigo)}</code>` : ""}</td><td>${cop(p.monto)}</td><td>${p.tipo === "pedido" ? "Tienda" : p.extendio ? "Extendió 1 mes" : ""}</td></tr>`
     ).join("") || `<tr><td colspan="4">Sin pagos registrados todavía.</td></tr>`;
     openModal("modal-pago");
     $("#pago-monto")?.focus();
@@ -765,6 +804,14 @@ lQIDAQAB
     const id = btn.dataset.id;
     const act = btn.dataset.act;
     if (act === "reset") openReset(id);
+    if (act === "avance") openAvance(id);
+    if (act === "aprobar") aprobarCodigo(id, btn);
+    if (act === "rechazar") rechazarCodigo(id);
+    if (act === "comprobante") verComprobante(id);
+    if (act === "entregado") marcarPedido(id, "entregado");
+    if (act === "editar-producto") openProducto(id);
+    if (act === "borrar-producto") borrarProducto(id);
+    if (act === "ver-foto-socio") verFotoSocio(id, btn.dataset.uid);
     if (act === "editar") openSocio(id);
     if (act === "pago") openPago(id);
     if (act === "pagado") {
@@ -841,6 +888,360 @@ lQIDAQAB
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") $$(".admin-modal").forEach((m) => { if (!m.hidden) closeModal(m); });
   });
+
+  /* ============================================================
+   *  Códigos de pago PF-XXXX, tienda, pedidos, datos de pago y avance del socio (dic 2026)
+   * ============================================================ */
+  const X = { codigos: [], pedidos: [], productos: [], medios: {}, comprobantes: {}, expirando: new Set() };
+  const tsMs = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : 0);
+  const hace = (ms) => {
+    if (!ms) return "ahora";
+    const min = Math.max(0, Math.round((Date.now() - ms) / 60000));
+    if (min < 60) return `hace ${min} min`;
+    const h = Math.round(min / 60);
+    return h < 48 ? `hace ${h} h` : `hace ${Math.round(h / 24)} d`;
+  };
+  const quedan = (ms) => {
+    const r = L.expiraEnMs(ms) - Date.now();
+    if (r <= 0) return "expirado";
+    const h = Math.floor(r / 3600000), m = Math.round((r % 3600000) / 60000);
+    return h ? `vence en ${h} h ${m} min` : `vence en ${m} min`;
+  };
+  const METODOS = ["QR", "Nequi", "Bancolombia", "DaviPlata", "Efectivo", "Transferencia", "Otro"];
+  const prodById = (id) => X.productos.find((p) => p.id === id) || null;
+  function totalCatalogo(items) {
+    let ok = true;
+    const t = (items || []).reduce((a, i) => { const p = prodById(i.id); if (!p) { ok = false; return a + i.precio * i.cant; } return a + Number(p.precio || 0) * i.cant; }, 0);
+    return { total: t, ok };
+  }
+
+  async function cargarComprobante(code) {
+    if (X.comprobantes[code] !== undefined) return X.comprobantes[code];
+    X.comprobantes[code] = null;
+    try {
+      const s = await db.collection("comprobantes").doc(code).get();
+      X.comprobantes[code] = s.exists ? s.data().img : "";
+    } catch (e) { X.comprobantes[code] = ""; }
+    const im = document.querySelector(`[data-comp-img="${code}"]`);
+    if (im && X.comprobantes[code]) { im.src = X.comprobantes[code]; im.hidden = false; }
+    return X.comprobantes[code];
+  }
+
+  function filaCodigo(c, expirado) {
+    const creado = tsMs(c.creadoEn);
+    const ped = c.pedidoId ? X.pedidos.find((p) => p.id === c.pedidoId) : null;
+    let aviso = "";
+    if (ped) {
+      const cat = totalCatalogo(ped.items);
+      if (!cat.ok || cat.total !== Number(c.monto)) aviso += `<p class="verif-warn">Ojo: con los precios actuales del catálogo el total sería ${cop(cat.total)}.</p>`;
+      const sin = (ped.items || []).filter((i) => { const p = prodById(i.id); return p && Number(p.stock) < i.cant; });
+      if (sin.length) aviso += `<p class="verif-warn">Stock insuficiente: ${sin.map((i) => esc(i.nombre)).join(", ")}.</p>`;
+      if ((ped.items || []).some((i) => i.ejemplo)) aviso += `<p class="verif-warn">Incluye productos con precio de ejemplo.</p>`;
+    }
+    const auto = c.autoCorreo ? `<span class="st-pill al-dia">Coincide con correo del banco</span>` : "";
+    const comp = c.comprobante
+      ? `<button class="verif-comp" type="button" data-act="comprobante" data-id="${esc(c.codigo)}" aria-label="Ver comprobante"><img data-comp-img="${esc(c.codigo)}" alt="Comprobante" hidden><span>Ver comprobante</span></button>`
+      : `<div class="verif-comp vacio"><span>Sin comprobante</span></div>`;
+    if (c.comprobante) setTimeout(() => cargarComprobante(c.codigo), 0);
+    const items = ped ? `<p class="mini">${(ped.items || []).map((i) => `${i.cant}× ${esc(i.nombre)}`).join(" · ")}</p>` : "";
+    return `<div class="verif-row${expirado ? " expirado" : ""}" data-codigo-row="${esc(c.codigo)}">
+      ${comp}
+      <div class="verif-info">
+        <div class="verif-top"><code class="codigo-chip">${esc(c.codigo)}</code><span class="st-pill ${c.tipo === "pedido" ? "por-vencer" : "al-dia"}">${c.tipo === "pedido" ? "Tienda" : "Mensualidad"}</span>${auto}</div>
+        <strong>${esc(c.nombre || "—")}</strong> <span class="muted">· ${esc(c.usuario || "")}</span>
+        <p class="mini">${esc(c.concepto || "")} · ${hace(creado)} · ${expirado ? "expirado" : quedan(creado)}</p>
+        ${items}${aviso}
+      </div>
+      <div class="verif-monto">${cop(c.monto)}</div>
+      <div class="verif-acc">
+        <select data-metodo-for="${esc(c.codigo)}" aria-label="Método">${METODOS.map((m) => `<option${m === (c.metodoSugerido || "QR") ? " selected" : ""}>${m}</option>`).join("")}</select>
+        <button class="btn btn-gold" type="button" data-act="aprobar" data-id="${esc(c.codigo)}">${expirado ? "Aprobar igual" : "Aprobar"}</button>
+        <button class="chip" type="button" data-act="rechazar" data-id="${esc(c.codigo)}">Rechazar</button>
+      </div>
+    </div>`;
+  }
+
+  function renderVerificar() {
+    const box = $("#verif-list");
+    if (!box) return;
+    const now = Date.now();
+    const pend = [], exp = [];
+    X.codigos.forEach((c) => {
+      const creado = tsMs(c.creadoEn);
+      const vencido = c.estado === "expirado" || (c.estado === "pendiente" && L.codigoExpirado(creado, now));
+      if (!vencido) pend.push(c);
+      else if (now - creado < 30 * 86400000) exp.push(c);
+      if (c.estado === "pendiente" && vencido && creado && !X.expirando.has(c.codigo)) expirar(c);
+    });
+    pend.sort((a, b) => (b.comprobante ? 1 : 0) - (a.comprobante ? 1 : 0) || tsMs(a.creadoEn) - tsMs(b.creadoEn));
+    exp.sort((a, b) => tsMs(b.creadoEn) - tsMs(a.creadoEn));
+    box.innerHTML = pend.map((c) => filaCodigo(c, false)).join("") || `<p class="muted">Sin pagos por verificar.</p>`;
+    const n = $("#verif-count");
+    if (n) { n.hidden = !pend.length; n.textContent = String(pend.length); }
+    $("#verif-exp-wrap").hidden = !exp.length;
+    $("#verif-exp-n").textContent = String(exp.length);
+    $("#verif-exp").innerHTML = exp.map((c) => filaCodigo(c, true)).join("");
+  }
+  /* Pendientes de más de 48 h → expirado (y su pedido, anulado). */
+  async function expirar(c) {
+    X.expirando.add(c.codigo);
+    try {
+      const batch = db.batch();
+      batch.update(db.collection("codigosPago").doc(c.codigo), { estado: "expirado", expiradoEn: ts() });
+      if (c.pedidoId) batch.update(db.collection("pedidos").doc(c.pedidoId), { estado: "anulado", motivo: "Código expirado (48 h)", actualizadoEn: ts() });
+      await batch.commit();
+    } catch (e) { console.warn("expirar", e); }
+  }
+
+  async function aprobarCodigo(code, btn) {
+    const c = X.codigos.find((x) => x.codigo === code);
+    if (!c) return;
+    const metodo = ($(`[data-metodo-for="${code}"]`) || {}).value || "QR";
+    const ped = c.pedidoId ? X.pedidos.find((p) => p.id === c.pedidoId) : null;
+    if (c.tipo === "pedido" && ped) {
+      const sin = (ped.items || []).filter((i) => { const p = prodById(i.id); return p && Number(p.stock) < i.cant; });
+      if (sin.length && !confirm("Hay productos sin stock suficiente. ¿Aprobar de todas formas?")) return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      const m = memberById(c.miembroId);
+      const pagoId = uid("p");
+      const fecha = isoOf(today());
+      const quien = (fbUser && fbUser.email) || "";
+      const batch = db.batch();
+      let nuevaFecha = "";
+      if (c.tipo === "mensualidad" && m) {
+        nuevaFecha = addMonth(m.vence);
+        batch.update(db.collection("miembros").doc(m.id), { fechaVencimiento: nuevaFecha, estadoPago: estadoDe(nuevaFecha).id, actualizadoEn: ts() });
+        await syncVencimiento(batch, m.telefono, { ...m, vence: nuevaFecha });
+        syncCuenta(batch, m.authUid ? m : { authUid: c.uid }, { fechaVencimiento: nuevaFecha });
+      }
+      batch.set(db.collection("pagos").doc(pagoId), {
+        miembroId: c.miembroId || "", nombreMiembro: (m && m.nombre) || c.nombre || "", monto: Number(c.monto) || 0, fecha, metodo,
+        extendioVencimiento: Boolean(nuevaFecha), codigoPago: code, tipo: c.tipo, concepto: c.concepto || "",
+        registradoPor: quien, creadoEn: ts()
+      });
+      batch.update(db.collection("codigosPago").doc(code), { estado: "verificado", verificadoEn: ts(), verificadoPor: quien, metodo, pagoId, vence: nuevaFecha });
+      if (ped) {
+        batch.update(db.collection("pedidos").doc(ped.id), { estado: "pagado", pagadoEn: ts(), pagoId, actualizadoEn: ts() });
+        (ped.items || []).forEach((i) => { if (prodById(i.id)) batch.update(db.collection("productos").doc(i.id), { stock: firebase.firestore.FieldValue.increment(-Number(i.cant || 0)), actualizadoEn: ts() }); });
+      }
+      await batch.commit();
+      note(`${code} aprobado: ${cop(c.monto)}${nuevaFecha ? ". Nuevo vencimiento: " + fmtFecha(nuevaFecha) : ""}${c.tipo === "mensualidad" && !m ? ". Ojo: no encontré al socio para extender el vencimiento." : ""}`);
+    } catch (err) { note("No se pudo aprobar: " + (err.code || err.message)); if (btn) btn.disabled = false; }
+  }
+  async function rechazarCodigo(code) {
+    const c = X.codigos.find((x) => x.codigo === code);
+    if (!c || !confirm(`¿Rechazar ${code}? El socio verá el código como rechazado.`)) return;
+    try {
+      const batch = db.batch();
+      batch.update(db.collection("codigosPago").doc(code), { estado: "rechazado", verificadoEn: ts(), verificadoPor: (fbUser && fbUser.email) || "" });
+      if (c.pedidoId) batch.update(db.collection("pedidos").doc(c.pedidoId), { estado: "anulado", motivo: "Pago rechazado", actualizadoEn: ts() });
+      await batch.commit();
+      note(`${code} rechazado.`);
+    } catch (err) { note("No se pudo rechazar: " + (err.code || err.message)); }
+  }
+  async function verComprobante(code) {
+    $("#imagen-titulo").textContent = "Comprobante " + code;
+    $("#imagen-full").src = "";
+    openModal("modal-imagen");
+    $("#imagen-full").src = (await cargarComprobante(code)) || "";
+  }
+  $("#form-buscar-codigo")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const code = L.normCodigo($("#buscar-codigo").value);
+    if (!L.codigoValido(code)) { note("Ese código no tiene el formato PF-XXXX."); return; }
+    const row = document.querySelector(`[data-codigo-row="${code}"]`);
+    if (row) { row.scrollIntoView({ behavior: "smooth", block: "center" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1800); return; }
+    try {
+      const s = await db.collection("codigosPago").doc(code).get();
+      if (!s.exists) { note(`No existe el código ${code}.`); return; }
+      const c = s.data();
+      note(`${code}: ${c.estado} · ${c.nombre || ""} · ${cop(c.monto)} · ${c.concepto || ""}${c.vence ? " · vence " + fmtFecha(c.vence) : ""}`);
+    } catch (err) { note("No se pudo buscar: " + (err.code || err.message)); }
+  });
+
+  /* ---------- pedidos ---------- */
+  const PED_EST = { pendiente: ["por-vencer", "Pendiente"], pagado: ["al-dia", "Pagado"], entregado: ["al-dia", "Entregado"], anulado: ["vencido", "Anulado"] };
+  function renderPedidos() {
+    const tb = $("#tabla-pedidos");
+    if (!tb) return;
+    const f = ($("#filtro-pedidos") || {}).value || "activos";
+    const list = X.pedidos.filter((p) => f === "todos" || p.estado === "pendiente" || p.estado === "pagado")
+      .sort((a, b) => tsMs(b.creadoEn) - tsMs(a.creadoEn)).slice(0, 200);
+    tb.innerHTML = list.map((p) => {
+      const e = PED_EST[p.estado] || ["", p.estado];
+      return `<tr><td>${fmtMsCorto(tsMs(p.creadoEn))}</td><td>${esc(p.nombre || "")}<div class="mini">${esc(p.usuario || "")}</div></td>
+        <td>${(p.items || []).map((i) => `${i.cant}× ${esc(i.nombre)}${i.ejemplo ? " <span class='mini'>(ejemplo)</span>" : ""}`).join("<br>")}</td>
+        <td>${cop(p.total)}</td><td><code>${esc(p.codigo || "")}</code></td><td><span class="st-pill ${e[0]}">${e[1]}</span></td>
+        <td class="acciones">${p.estado === "pagado" ? `<button class="chip" type="button" data-act="entregado" data-id="${esc(p.id)}">Entregado</button>` : ""}</td></tr>`;
+    }).join("") || `<tr><td colspan="7">Sin pedidos todavía.</td></tr>`;
+  }
+  function fmtMsCorto(ms) { return ms ? new Date(ms).toLocaleDateString("es-CO", { day: "numeric", month: "short" }) + " " + new Date(ms).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }) : "—"; }
+  $("#filtro-pedidos")?.addEventListener("change", renderPedidos);
+  async function marcarPedido(id, estado) {
+    try { await db.collection("pedidos").doc(id).update({ estado, actualizadoEn: ts() }); note("Pedido marcado como " + estado + "."); }
+    catch (err) { note("No se pudo actualizar el pedido: " + (err.code || err.message)); }
+  }
+
+  /* ---------- productos (CRUD) ---------- */
+  function renderProductos() {
+    const tb = $("#tabla-productos");
+    if (!tb) return;
+    const list = X.productos.slice().sort((a, b) => (a.orden || 0) - (b.orden || 0) || String(a.nombre).localeCompare(b.nombre, "es"));
+    tb.innerHTML = list.map((p) => `<tr>
+        <td>${p.foto ? `<img class="prod-thumb" src="${esc(p.foto)}" alt="">` : `<span class="prod-thumb vacio"></span>`}</td>
+        <td><strong>${esc(p.nombre)}</strong><div class="mini">${esc(p.categoria || "")}</div>${p.ejemplo ? `<span class="chip-match approx">Precio de ejemplo</span>` : ""}</td>
+        <td>${cop(p.precio)}</td><td>${Number(p.stock) || 0}</td>
+        <td><span class="st-pill ${p.activo === false ? "vencido" : "al-dia"}">${p.activo === false ? "Oculto" : "Visible"}</span></td>
+        <td class="acciones"><button class="chip" type="button" data-act="editar-producto" data-id="${esc(p.id)}">Editar</button><button class="chip" type="button" data-act="borrar-producto" data-id="${esc(p.id)}">Eliminar</button></td>
+      </tr>`).join("") || `<tr><td colspan="6">No hay productos. Toca «Agregar producto».</td></tr>`;
+  }
+  let prodFoto = "";
+  function openProducto(id) {
+    const p = id ? prodById(id) : null;
+    $("#form-producto").reset();
+    $("#prod-id").value = p ? p.id : "";
+    $("#producto-titulo").textContent = p ? "Editar producto" : "Nuevo producto";
+    $("#prod-nombre").value = p ? p.nombre || "" : "";
+    $("#prod-categoria").value = p ? p.categoria || "" : "";
+    $("#prod-orden").value = p ? p.orden || 0 : 10;
+    $("#prod-descripcion").value = p ? p.descripcion || "" : "";
+    $("#prod-precio").value = p ? p.precio || 0 : "";
+    $("#prod-stock").value = p ? p.stock || 0 : 0;
+    $("#prod-ejemplo").checked = p ? Boolean(p.ejemplo) : false;
+    $("#prod-activo").checked = p ? p.activo !== false : true;
+    prodFoto = p ? p.foto || "" : "";
+    const prev = $("#prod-foto-prev");
+    prev.src = prodFoto; prev.hidden = !prodFoto;
+    const mm = $("#prod-msg"); mm.hidden = true;
+    openModal("modal-producto");
+  }
+  $("#btn-nuevo-producto")?.addEventListener("click", () => openProducto(null));
+  $("#prod-foto")?.addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const im = await window.PFImg.comprimir(f, { maxLado: 640, maxBytes: 90000 });
+      prodFoto = im.dataUrl;
+      const prev = $("#prod-foto-prev"); prev.src = prodFoto; prev.hidden = false;
+    } catch (err) { const mm = $("#prod-msg"); mm.hidden = false; mm.textContent = err.message; }
+  });
+  $("#prod-foto-quitar")?.addEventListener("click", () => { prodFoto = ""; $("#prod-foto-prev").hidden = true; });
+  $("#form-producto")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = $("#prod-id").value;
+    const data = {
+      nombre: $("#prod-nombre").value.trim().slice(0, 60),
+      categoria: $("#prod-categoria").value.trim().slice(0, 30),
+      orden: Math.round(Number($("#prod-orden").value) || 0),
+      descripcion: $("#prod-descripcion").value.trim().slice(0, 200),
+      precio: Math.round(Number($("#prod-precio").value) || 0),
+      stock: Math.max(0, Math.round(Number($("#prod-stock").value) || 0)),
+      ejemplo: $("#prod-ejemplo").checked,
+      activo: $("#prod-activo").checked,
+      foto: prodFoto || "",
+      actualizadoEn: ts()
+    };
+    try {
+      if (id) await db.collection("productos").doc(id).set(data, { merge: true });
+      else await db.collection("productos").add({ ...data, creadoEn: ts() });
+      closeModal("modal-producto");
+      note(id ? "Producto actualizado." : "Producto agregado.");
+    } catch (err) { const mm = $("#prod-msg"); mm.hidden = false; mm.textContent = "No se pudo guardar: " + (err.code || err.message); }
+  });
+  async function borrarProducto(id) {
+    const p = prodById(id);
+    if (!p || !confirm(`¿Eliminar ${p.nombre} de la tienda? Si solo quieres ocultarlo, edítalo y desmarca «Visible».`)) return;
+    try { await db.collection("productos").doc(id).delete(); note("Producto eliminado."); }
+    catch (err) { note("No se pudo eliminar: " + (err.code || err.message)); }
+  }
+
+  /* ---------- datos de pago públicos (ajustesPublicos/pagos) ---------- */
+  function renderMedios() {
+    const m = X.medios || {};
+    const llave = m.brebLlave || "@gymplanetafitnes";
+    const ul = $("#pay-methods");
+    if (ul) {
+      const li = (t, v, pend) => `<li><strong>${t}</strong><span>${v ? esc(v) : pend ? "Pendiente: número sin confirmar" : ""}</span></li>`;
+      ul.innerHTML = li("QR", `Bre-B Bancolombia · llave ${llave}`) + li("Efectivo", "En recepción")
+        + li("Nequi", m.nequiNumero ? `${m.nequiNumero}${m.nequiTitular ? " · " + m.nequiTitular : ""}` : "", true)
+        + li("Bancolombia", m.bancolombiaCuenta || "", true) + li("DaviPlata", m.daviplataNumero || "", true);
+    }
+    const set = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v || ""; };
+    set("#med-llave", m.brebLlave || "@gymplanetafitnes");
+    set("#med-nequi", m.nequiNumero); set("#med-nequi-titular", m.nequiTitular);
+    set("#med-bancolombia", m.bancolombiaCuenta); set("#med-daviplata", m.daviplataNumero);
+    set("#med-whatsapp", m.whatsapp || "573105676981"); set("#med-qr-payload", m.qrPayload);
+    const ck = $("#med-qr-monto"); if (ck) ck.checked = Boolean(m.qrMontoActivo);
+  }
+  $("#form-medios")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = $("#med-qr-payload").value.replace(/\s+/g, "");
+    if (payload && !L.emvValido(payload)) { note("El contenido del QR no es un EMVCo válido (CRC). No se guardó."); return; }
+    const qrMonto = $("#med-qr-monto").checked;
+    if (qrMonto && !payload) { note("Para el QR con monto hace falta el contenido del QR Bre-B."); return; }
+    const data = {
+      brebLlave: $("#med-llave").value.trim().slice(0, 40),
+      nequiNumero: $("#med-nequi").value.replace(/[^\d ]/g, "").trim().slice(0, 20),
+      nequiTitular: $("#med-nequi-titular").value.trim().slice(0, 60),
+      bancolombiaCuenta: $("#med-bancolombia").value.trim().slice(0, 40),
+      daviplataNumero: $("#med-daviplata").value.replace(/[^\d ]/g, "").trim().slice(0, 20),
+      whatsapp: $("#med-whatsapp").value.replace(/\D/g, "").slice(0, 15),
+      qrPayload: payload, qrMontoActivo: qrMonto,
+      actualizadoEn: ts(), actualizadoPor: (fbUser && fbUser.email) || ""
+    };
+    try { await db.collection("ajustesPublicos").doc("pagos").set(data, { merge: true }); note("Datos de pago guardados."); }
+    catch (err) { note("No se pudieron guardar los datos de pago: " + (err.code || err.message)); }
+  });
+
+  /* ---------- avance del socio (peso, IMC, fotos) ---------- */
+  function chartSvg(list) {
+    const pts = list.filter((m) => Number(m.pesoKg) > 0);
+    if (pts.length < 2) return `<p class="muted">${pts.length ? "Un solo registro de peso." : "Sin registros de peso."}</p>`;
+    const W = 600, H = 150, P = 16;
+    const t0 = parseISO(pts[0].fecha).getTime(), t1 = parseISO(pts[pts.length - 1].fecha).getTime() || t0 + 1;
+    const ws = pts.map((m) => Number(m.pesoKg));
+    let lo = Math.min(...ws), hi = Math.max(...ws);
+    if (hi - lo < 2) { lo -= 1; hi += 1; }
+    const x = (m) => P + ((parseISO(m.fecha).getTime() - t0) / Math.max(1, t1 - t0)) * (W - 2 * P);
+    const y = (w) => H - P - ((w - lo) / (hi - lo)) * (H - 2 * P);
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline fill="none" points="${pts.map((m) => `${x(m).toFixed(1)},${y(m.pesoKg).toFixed(1)}`).join(" ")}"/>${pts.map((m, i) => `<circle cx="${x(m).toFixed(1)}" cy="${y(m.pesoKg).toFixed(1)}" r="${i === pts.length - 1 ? 5 : 3.5}"${i === pts.length - 1 ? ' class="last"' : ""}/>`).join("")}</svg>`;
+  }
+  async function openAvance(id) {
+    const m = getMember(id);
+    if (!m || !m.authUid) return;
+    $("#avance-titulo").textContent = "Avance · " + m.nombre;
+    $("#avance-resumen").textContent = "Cargando…";
+    $("#avance-chart").innerHTML = ""; $("#avance-medidas").innerHTML = ""; $("#avance-fotos").innerHTML = "";
+    openModal("modal-avance");
+    try {
+      const base = db.collection("perfiles").doc(m.authUid);
+      const [ms, fs] = await Promise.all([base.collection("medidas").get(), base.collection("fotos").get()]);
+      const list = ms.docs.map((d) => d.data()).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+      const last = list[list.length - 1];
+      const est = [...list].reverse().find((x) => Number(x.estaturaCm) > 0);
+      const v = last && est ? L.imc(last.pesoKg, est.estaturaCm) : null;
+      $("#avance-resumen").textContent = list.length
+        ? `${list.length} registro${list.length === 1 ? "" : "s"} · último ${fmtFecha(last.fecha)}: ${last.pesoKg} kg${v != null ? " · IMC " + v + " (" + L.imcCategoria(v) + ")" : ""}`
+        : "El socio aún no tiene registros de peso.";
+      $("#avance-chart").innerHTML = chartSvg(list);
+      $("#avance-medidas").innerHTML = list.slice().reverse().map((x) => { const i = L.imc(x.pesoKg, x.estaturaCm); return `<tr><td>${fmtFecha(x.fecha)}</td><td>${x.pesoKg} kg</td><td>${x.estaturaCm ? x.estaturaCm + " cm" : "—"}</td><td>${i != null ? i : "—"}</td><td>${x.origen === "excel" ? "Excel del gym" : "Socio"}</td></tr>`; }).join("") || `<tr><td colspan="5">Sin registros.</td></tr>`;
+      const fotos = fs.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (a.fecha < b.fecha ? 1 : -1));
+      $("#avance-fotos").innerHTML = fotos.map((f) => `<button class="foto-item" type="button" data-act="ver-foto-socio" data-id="${esc(f.id)}" data-uid="${esc(m.authUid)}"><img src="${esc(f.thumb)}" alt=""><span>${fmtFecha(f.fecha)}${f.nota ? " · " + esc(f.nota) : ""}</span></button>`).join("") || `<p class="muted">Sin fotos.</p>`;
+    } catch (err) { $("#avance-resumen").textContent = "No se pudo cargar el avance: " + (err.code || err.message); }
+  }
+  async function verFotoSocio(fid, uidSocio) {
+    $("#imagen-titulo").textContent = "Foto de avance";
+    $("#imagen-full").src = "";
+    openModal("modal-imagen");
+    try {
+      const s = await db.collection("perfiles").doc(uidSocio).collection("fotosHD").doc(fid).get();
+      $("#imagen-full").src = s.exists ? s.data().img : "";
+    } catch (e) {}
+  }
+  if (!FB) ["#card-verificar", "#card-pedidos", "#card-productos"].forEach((sel) => { const el = $(sel); if (el) el.hidden = true; });
+  setInterval(() => { if (FB && fbUser) renderVerificar(); }, 60000);
 
   /* ---------- arranque ---------- */
   setupLoginUI();

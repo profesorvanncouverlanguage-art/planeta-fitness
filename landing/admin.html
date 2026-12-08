@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203m">
+  <link rel="stylesheet" href="styles.css?v=20261207a">
 </head>
 <body class="admin-page">
   <header class="nav solid" id="nav">
@@ -54,7 +54,7 @@
           <p class="eyebrow">Gym Planeta Fitness · Ibagué</p>
           <h1>Membresías</h1>
           <p class="demo-banner" id="demo-banner" hidden>Datos de demostración — cifras de ejemplo en pesos colombianos (COP). No son socios reales del gym.</p>
-          <p class="muted admin-dir">Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima</p>
+          <p class="muted admin-dir">Cra 14 # 146-52, Barrio El Salado, Ibagué — Tolima</p>
           <p class="muted" id="admin-modo"></p>
         </div>
       </div>
@@ -93,6 +93,22 @@
         </article>
       </div>
 
+      <article class="train-card verif-card" id="card-verificar">
+        <div class="table-head">
+          <h2>Por verificar <span class="cart-count" id="verif-count" hidden>0</span></h2>
+          <form class="dues-form verif-buscar" id="form-buscar-codigo">
+            <label>Código <input id="buscar-codigo" placeholder="PF-XXXX" maxlength="9" autocomplete="off" spellcheck="false"></label>
+            <button class="btn btn-ghost" type="submit">Buscar</button>
+          </form>
+        </div>
+        <p class="muted mini">Pagos con código PF-XXXX (mensualidad o tienda). Compara el monto y el código con la transferencia recibida y aprueba con un clic. Al aprobar una mensualidad se extiende el vencimiento un mes. Los códigos pendientes vencen a las 48 horas.</p>
+        <div class="verif-list" id="verif-list"><p class="muted">Sin pagos por verificar.</p></div>
+        <details class="verif-exp" id="verif-exp-wrap" hidden>
+          <summary>Expirados recientes (<span id="verif-exp-n">0</span>)</summary>
+          <div class="verif-list" id="verif-exp"></div>
+        </details>
+      </article>
+
       <div class="admin-grid">
         <article class="train-card">
           <h2>Alertas de vencimiento</h2>
@@ -126,6 +142,21 @@
               <li><strong>Bancolombia</strong></li>
               <li><strong>DaviPlata</strong></li>
             </ul>
+            <details class="medios-edit">
+              <summary class="btn btn-ghost">Editar datos de pago</summary>
+              <form id="form-medios" class="dues-form">
+                <label>Llave Bre-B <input id="med-llave" maxlength="40" placeholder="@gymplanetafitnes"></label>
+                <label>Nequi (celular) <input id="med-nequi" maxlength="20" inputmode="tel" placeholder="Pendiente"></label>
+                <label>Titular Nequi <input id="med-nequi-titular" maxlength="60" placeholder="Pendiente"></label>
+                <label>Bancolombia (cuenta) <input id="med-bancolombia" maxlength="40" placeholder="Pendiente"></label>
+                <label>DaviPlata (celular) <input id="med-daviplata" maxlength="20" inputmode="tel" placeholder="Pendiente"></label>
+                <label>WhatsApp de pagos <input id="med-whatsapp" maxlength="15" inputmode="tel" placeholder="573105676981"></label>
+                <label class="check"><input id="med-qr-monto" type="checkbox"> QR con monto exacto (experimental: actívalo solo después de probar un pago real)</label>
+                <label class="wide">Contenido del QR Bre-B (EMVCo) <textarea id="med-qr-payload" rows="3" spellcheck="false"></textarea></label>
+                <button class="btn btn-gold" type="submit">Guardar datos de pago</button>
+              </form>
+              <p class="muted mini">Estos datos los ven los socios en la pantalla de pago. No escribas números que no estén confirmados.</p>
+            </details>
           </div>
         </div>
       </article>
@@ -182,6 +213,38 @@
               </tr>
             </thead>
             <tbody id="tabla-miembros"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="train-card" style="margin-top:18px" id="card-pedidos">
+        <div class="table-head">
+          <h2>Pedidos de la tienda</h2>
+          <label class="muted">Mostrar
+            <select id="filtro-pedidos">
+              <option value="activos">Pendientes y pagados</option>
+              <option value="todos">Todos</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Fecha</th><th>Socio</th><th>Productos</th><th>Total</th><th>Código</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="tabla-pedidos"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="train-card" style="margin-top:18px" id="card-productos">
+        <div class="table-head">
+          <h2>Tienda: productos</h2>
+          <button class="btn btn-gold" type="button" id="btn-nuevo-producto">Agregar producto</button>
+        </div>
+        <p class="muted mini">Los productos marcados «Precio de ejemplo» muestran ese aviso en la tienda. Cambia el precio real y desmarca la casilla cuando lo tengas.</p>
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead><tr><th></th><th>Producto</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr></thead>
+            <tbody id="tabla-productos"></tbody>
           </table>
         </div>
       </article>
@@ -302,7 +365,7 @@
   </div>
 
   <footer>
-    <div class="wrap legal">Panel interno. Sin Firebase, los socios se guardan en este navegador (localStorage); con Firebase configurado, en Firestore. Dirección: Cra. 8k N.° 146-54, Barrio El Salado, Ibagué — Tolima.</div>
+    <div class="wrap legal">Panel interno. Sin Firebase, los socios se guardan en este navegador (localStorage); con Firebase configurado, en Firestore. Dirección: Cra 14 # 146-52, Barrio El Salado, Ibagué — Tolima.</div>
   </footer>
 
   <!-- Restablecer contraseña de socio -->
@@ -333,9 +396,77 @@
     </div>
   </div>
 
-  <script src="firebase-config.js?v=20261203m"></script>
-  <script src="admin-config.js?v=20261203m"></script>
-  <script src="admin-logic.js?v=20261203m"></script>
-  <script src="admin.js?v=20261203m"></script>
+  <!-- Producto -->
+  <div class="admin-modal" id="modal-producto" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2 id="producto-titulo">Nuevo producto</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-producto" aria-label="Cerrar">×</button>
+      </div>
+      <form id="form-producto">
+        <input type="hidden" id="prod-id">
+        <label>Nombre <input id="prod-nombre" required maxlength="60"></label>
+        <div class="form-row">
+          <label>Categoría <input id="prod-categoria" maxlength="30" list="prod-cats"></label>
+          <label>Orden <input id="prod-orden" type="number" min="0" max="999" value="10"></label>
+        </div>
+        <datalist id="prod-cats"><option>Proteínas</option><option>Creatina</option><option>Vitaminas y minerales</option><option>Omega-3</option><option>Energía</option><option>Accesorios</option></datalist>
+        <label>Descripción <textarea id="prod-descripcion" rows="2" maxlength="200"></textarea></label>
+        <div class="form-row">
+          <label>Precio (COP) <input id="prod-precio" type="number" min="0" step="100" required></label>
+          <label>Stock (unidades) <input id="prod-stock" type="number" min="0" step="1" required></label>
+        </div>
+        <label class="check"><input id="prod-ejemplo" type="checkbox"> Precio de ejemplo (no es el precio real)</label>
+        <label class="check"><input id="prod-activo" type="checkbox" checked> Visible en la tienda</label>
+        <div class="prod-foto-edit">
+          <img id="prod-foto-prev" alt="" hidden>
+          <label class="btn btn-ghost file-btn">Foto <input id="prod-foto" type="file" accept="image/*"></label>
+          <button class="btn btn-ghost" type="button" id="prod-foto-quitar">Quitar foto</button>
+        </div>
+        <p class="login-error" id="prod-msg" hidden></p>
+        <div class="gate-actions">
+          <button class="btn btn-gold" type="submit">Guardar producto</button>
+          <button class="btn btn-ghost" type="button" data-close-modal="modal-producto">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Avance del socio -->
+  <div class="admin-modal" id="modal-avance" hidden>
+    <div class="admin-modal-card wide">
+      <div class="admin-modal-bar">
+        <h2 id="avance-titulo">Avance</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-avance" aria-label="Cerrar">×</button>
+      </div>
+      <p class="muted" id="avance-resumen"></p>
+      <div class="chart-box perfil-chart" id="avance-chart"></div>
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Fecha</th><th>Peso</th><th>Estatura</th><th>IMC</th><th>Origen</th></tr></thead>
+          <tbody id="avance-medidas"></tbody>
+        </table>
+      </div>
+      <h3 class="hist-title">Fotos</h3>
+      <div class="foto-grid" id="avance-fotos"></div>
+    </div>
+  </div>
+
+  <!-- Ver imagen (comprobante o foto) -->
+  <div class="admin-modal" id="modal-imagen" hidden>
+    <div class="admin-modal-card wide">
+      <div class="admin-modal-bar">
+        <h2 id="imagen-titulo">Comprobante</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-imagen" aria-label="Cerrar">×</button>
+      </div>
+      <img class="foto-full" id="imagen-full" alt="">
+    </div>
+  </div>
+
+  <script src="firebase-config.js?v=20261207a"></script>
+  <script src="admin-config.js?v=20261207a"></script>
+  <script src="admin-logic.js?v=20261207a"></script>
+  <script src="img-tools.js?v=20261207a"></script>
+  <script src="admin.js?v=20261207a"></script>
 </body>
 </html>

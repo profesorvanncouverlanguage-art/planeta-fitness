@@ -3,7 +3,7 @@ window.PF_DATA={
  "gym": {
   "nombre": "Gimnasio Funcional Planeta Fitness",
   "ciudad": "Ibagué – Tolima, Colombia",
-  "direccion": "Cra. 8k N.° 146-54, Barrio El Salado",
+  "direccion": "Cra 14 # 146-52, Barrio El Salado",
   "celulares": [
    "317 386 3239",
    "310 567 6981"
@@ -797,28 +797,28 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Peso muerto con barra",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "zancadas",
        "tarea": "4 series de 12 repeticiones por cada pierna",
        "series": 4,
        "nombre": "Zancadas",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "maq-hip-thrust-maquina",
        "tarea": "4 series de 12 repeticiones, sostener arriba 5 segundos cada 4 repeticiones",
        "series": 4,
-       "nombre": "Hip thrust en máquina",
-       "maq": "PF-02"
+       "nombre": "Hip thrust",
+       "maq": null
       },
       {
        "id": "bulgara",
        "tarea": "4 series de 12 repeticiones con cada pierna",
        "series": 4,
        "nombre": "Sentadilla búlgara",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "maq-patada-gluteo-pie",
@@ -867,7 +867,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Remo con barra",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "remo-mancuerna",
@@ -979,7 +979,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Flexiones de pecho",
-       "maq": "PF-21"
+       "maq": null
       },
       {
        "id": "press-banco-plano",
@@ -1056,7 +1056,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Peso muerto",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "hip-thrust",
@@ -1109,7 +1109,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones, bajando lento",
        "series": 4,
        "nombre": "Flexiones de pecho",
-       "maq": "PF-21"
+       "maq": null
       },
       {
        "id": "press-banco-plano",
@@ -1172,14 +1172,14 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Peso muerto con barra",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "zancadas",
        "tarea": "4 series de 12 repeticiones por cada pierna",
        "series": 4,
        "nombre": "Zancadas",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "extension-cuadriceps",
@@ -1256,7 +1256,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones, sostener 3 segundos, cada 4 repeticiones",
        "series": 4,
        "nombre": "Remo con barra",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "remo-sentado",
@@ -1305,7 +1305,7 @@ window.PF_DATA={
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
        "nombre": "Flexiones de pecho",
-       "maq": "PF-21"
+       "maq": null
       },
       {
        "id": "press-banco-mancuernas",
@@ -1395,7 +1395,7 @@ window.PF_DATA={
        "tarea": "4 series de 10 repeticiones",
        "series": 4,
        "nombre": "Sentadilla búlgara",
-       "maq": "PF-12"
+       "maq": null
       },
       {
        "id": "maq-belt-squat",
@@ -1408,8 +1408,8 @@ window.PF_DATA={
        "id": "maq-hip-thrust-maquina",
        "tarea": "4 series de 12 repeticiones",
        "series": 4,
-       "nombre": "Hip thrust en máquina",
-       "maq": "PF-02"
+       "nombre": "Hip thrust",
+       "maq": null
       },
       {
        "id": "press-militar-hammer",

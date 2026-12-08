@@ -17,6 +17,8 @@
   const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const today = () => new Date();
   const isWeekday = (d) => d.getDay() >= 1 && d.getDay() <= 5;
+  /* Sábado opcional (si la rutina lo trae): se puede cerrar el día, pero no es obligatorio. */
+  const isEntreno = (d) => isWeekday(d) || (d.getDay() === 6 && DAYS.some((x) => x.id === "sabado"));
 
   function toast(msg) {
     const t = $("#toast");
@@ -61,7 +63,7 @@
   }
 
   function dayMeta(d) {
-    const map = { 1: "lunes", 2: "martes", 3: "miercoles", 4: "jueves", 5: "viernes" };
+    const map = { 1: "lunes", 2: "martes", 3: "miercoles", 4: "jueves", 5: "viernes", 6: "sabado" };
     const id = map[d.getDay()];
     return DAYS.find((x) => x.id === id) || null;
   }
@@ -71,7 +73,7 @@
     const nombre = perfil.nombre || "campeón";
     const meta = dayMeta(d);
     const foco = meta ? meta.foco.toLowerCase() : "";
-    if (!isWeekday(d) && window.PF_PHRASES_WEEKEND && window.PF_PHRASES_WEEKEND[style]) {
+    if (!isEntreno(d) && window.PF_PHRASES_WEEKEND && window.PF_PHRASES_WEEKEND[style]) {
       return fillPhrase(window.PF_PHRASES_WEEKEND[style], { nombre, foco, racha: String(streak || 0) });
     }
     const bank = (window.PF_PHRASES || []).filter((p) => p.style === style);
@@ -106,7 +108,7 @@
     el.textContent = phrase;
     if (kicker) {
       kicker.textContent = perfil.nombre
-        ? (isWeekday(d) ? `Hola, ${perfil.nombre}` : `Hola, ${perfil.nombre} · descanso`)
+        ? (isEntreno(d) ? `Hola, ${perfil.nombre}` : `Hola, ${perfil.nombre} · descanso`)
         : "Tu frase del día";
     }
     $$("[data-style]").forEach((b) => {
@@ -326,7 +328,7 @@
 
   function closeDay(confirmAuto) {
     $("#day-done")?.classList.remove("open");
-    if (!isWeekday(today())) {
+    if (!isEntreno(today())) {
       toast("Hoy es descanso: la racha no se toca.");
       return;
     }
@@ -356,12 +358,12 @@
     const v = ex.video || {};
     const matchLabel = v.match === "tipo" ? "Mismo tipo de máquina" : "Aproximado";
     const matchCls = v.match === "tipo" ? "ok" : "approx";
-    $("#modal-kicker").textContent = `${ex.maq} · ${ex.maqNombre}`;
+    $("#modal-kicker").textContent = ex.maq ? `${ex.maq} · ${ex.maqNombre}` : ex.maqNombre;
     $("#modal-title").textContent = ex.nombre;
     $("#modal-task").textContent = ex.tarea;
     const photo = $("#modal-photo");
     photo.src = ex.full || ex.foto;
-    photo.alt = `${ex.maqNombre} en Planeta Fitness Ibagué`;
+    photo.alt = ex.maq ? `${ex.maqNombre} en Planeta Fitness Ibagué` : `${ex.nombre}: imagen de referencia del movimiento`;
     const host = $("#modal-video");
     host.innerHTML = "";
     if (v.id) {
@@ -384,8 +386,10 @@
     if (src && ex.fuente_url) {
       src.innerHTML = `Fuente: <a href="${ex.fuente_url}" target="_blank" rel="noopener noreferrer">${escapeHtml(ex.fuente_nombre || ex.fuente_url)}</a>`;
     }
-    $("#modal-maq-link").href = `#maq-${ex.maq}`;
-    $("#modal-maq-link").dataset.maqOpen = ex.maq;
+    const mlink = $("#modal-maq-link");
+    mlink.hidden = !ex.maq;
+    if (ex.maq) { mlink.href = `#maq-${ex.maq}`; mlink.dataset.maqOpen = ex.maq; }
+    else { mlink.removeAttribute("href"); delete mlink.dataset.maqOpen; }
     syncModalSets(exid);
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");

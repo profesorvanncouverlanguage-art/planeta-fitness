@@ -10,9 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Oswald:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203m">
+  <link rel="stylesheet" href="styles.css?v=20261207a">
 </head>
 <body class="admin-page socios-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></symbol><symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M18 5l1.5-1.5"/></symbol><symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/></symbol><symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></symbol><symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol></svg>
   <header class="nav solid" id="nav">
     <div class="nav-inner">
       <a class="brand" href="index.html">
@@ -53,38 +54,252 @@
           <h1 id="socio-hola">Hola</h1>
         </div>
       </div>
-      <div class="socio-cards">
-        <article class="train-card socio-estado" id="socio-estado-card">
-          <p class="eyebrow">Mi membresía</p>
-          <div class="socio-vence" id="socio-vence">—</div>
-          <p id="socio-estado-txt" class="socio-estado-txt"></p>
-          <p class="muted" id="socio-plan"></p>
-          <a class="btn btn-gold" id="socio-renovar" href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer" hidden>Renovar por WhatsApp</a>
+
+      <div class="days socio-tabs" role="tablist" aria-label="Mi cuenta">
+        <button class="day-tab" type="button" role="tab" data-tab="membresia" aria-selected="true">Membresía</button>
+        <button class="day-tab" type="button" role="tab" data-tab="cuerpo" aria-selected="false">Mi cuerpo</button>
+        <button class="day-tab" type="button" role="tab" data-tab="fotos" aria-selected="false">Fotos</button>
+        <button class="day-tab" type="button" role="tab" data-tab="pagos" aria-selected="false">Pagos</button>
+        <button class="day-tab" type="button" role="tab" data-tab="tienda" aria-selected="false">Tienda <span class="cart-count" id="cart-count" hidden>0</span></button>
+      </div>
+
+      <!-- MEMBRESÍA -->
+      <div class="socio-tab" data-panel="membresia">
+        <div class="socio-cards">
+          <article class="train-card socio-estado" id="socio-estado-card">
+            <p class="eyebrow">Mi membresía</p>
+            <div class="socio-vence" id="socio-vence">—</div>
+            <p id="socio-estado-txt" class="socio-estado-txt"></p>
+            <p class="muted" id="socio-plan"></p>
+            <div class="gate-actions">
+              <button class="btn btn-gold" type="button" id="socio-pagar-btn" hidden>Pagar mensualidad</button>
+              <a class="btn btn-ghost" id="socio-renovar" href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer" hidden>Renovar por WhatsApp</a>
+            </div>
+          </article>
+          <article class="train-card">
+            <p class="eyebrow">Mi usuario</p>
+            <div class="socio-user" id="socio-user">—</div>
+            <h2 style="margin-top:18px">Cambiar contraseña</h2>
+            <form id="socio-clave-form" class="dues-form">
+              <label>Contraseña actual
+                <input id="clave-actual" type="password" autocomplete="current-password" required>
+              </label>
+              <label>Nueva contraseña (mínimo 6 caracteres)
+                <input id="clave-nueva" type="password" autocomplete="new-password" minlength="6" required>
+              </label>
+              <label>Repite la nueva contraseña
+                <input id="clave-nueva2" type="password" autocomplete="new-password" minlength="6" required>
+              </label>
+              <button class="btn btn-gold" type="submit">Cambiar</button>
+            </form>
+            <p class="login-error" id="socio-clave-msg" hidden></p>
+            <h2 style="margin-top:18px">Correo para confirmaciones</h2>
+            <form id="socio-correo-form" class="dues-form">
+              <label>Tu correo (opcional)
+                <input id="socio-correo" type="email" maxlength="80" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+              </label>
+              <button class="btn btn-ghost" type="submit">Guardar</button>
+            </form>
+            <p class="muted mini">Solo se usa para enviarte la confirmación cuando el gimnasio verifique tu pago.</p>
+            <p class="login-error" id="socio-correo-msg" hidden></p>
+          </article>
+        </div>
+        <article class="train-card" style="margin-top:18px">
+          <p class="eyebrow">Mi entrenamiento</p>
+          <h2>Tu rutina y tus planes</h2>
+          <nav class="tiles-grid socio-tiles" aria-label="Entrenamiento">
+            <a class="tile" href="index.html#rutina"><svg class="i" aria-hidden="true"><use href="#i-dumbbell"/></svg><span>Rutina</span></a>
+            <a class="tile" href="index.html#cronometro"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><span>Descanso</span></a>
+            <a class="tile" href="index.html#maquinas"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span>Máquinas</span></a>
+            <a class="tile" href="index.html#progreso"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Progreso</span></a>
+            <a class="tile" href="index.html#racha"><svg class="i" aria-hidden="true"><use href="#i-flame"/></svg><span>Racha</span></a>
+            <button class="tile" type="button" data-ir-tab="cuerpo"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg><span>Mi cuerpo</span></button>
+          </nav>
         </article>
-        <article class="train-card">
-          <p class="eyebrow">Mi usuario</p>
-          <div class="socio-user" id="socio-user">—</div>
-          <h2 style="margin-top:18px">Cambiar contraseña</h2>
-          <form id="socio-clave-form" class="dues-form">
-            <label>Contraseña actual
-              <input id="clave-actual" type="password" autocomplete="current-password" required>
-            </label>
-            <label>Nueva contraseña (mínimo 6 caracteres)
-              <input id="clave-nueva" type="password" autocomplete="new-password" minlength="6" required>
-            </label>
-            <label>Repite la nueva contraseña
-              <input id="clave-nueva2" type="password" autocomplete="new-password" minlength="6" required>
-            </label>
-            <button class="btn btn-gold" type="submit">Cambiar</button>
-          </form>
-          <p class="login-error" id="socio-clave-msg" hidden></p>
+      </div>
+
+      <!-- MI CUERPO: peso, estatura, IMC -->
+      <div class="socio-tab" data-panel="cuerpo" hidden>
+        <div class="kpi-grid perfil-kpis">
+          <article class="kpi-card gold"><p class="eyebrow">Peso</p><div class="kpi-num" id="pf-peso">—</div><p class="muted" id="pf-peso-sub">Último registro</p></article>
+          <article class="kpi-card"><p class="eyebrow">Estatura</p><div class="kpi-num" id="pf-estatura">—</div><p class="muted">cm</p></article>
+          <article class="kpi-card"><p class="eyebrow">IMC</p><div class="kpi-num" id="pf-imc">—</div><p class="muted" id="pf-imc-cat">—</p></article>
+          <article class="kpi-card"><p class="eyebrow">Cambio</p><div class="kpi-num" id="pf-cambio">—</div><p class="muted" id="pf-cambio-sub">Desde el primer registro</p></article>
+        </div>
+        <div class="socio-cards">
+          <article class="train-card">
+            <h2>Nuevo registro</h2>
+            <form id="medida-form" class="dues-form">
+              <label>Fecha <input id="medida-fecha" type="date" required></label>
+              <label>Peso (kg) <input id="medida-peso" type="number" min="20" max="350" step="0.1" inputmode="decimal" required></label>
+              <label>Estatura (cm) <input id="medida-estatura" type="number" min="90" max="250" step="0.5" inputmode="decimal" required></label>
+              <label>Nota (opcional) <input id="medida-nota" maxlength="120" placeholder="Ej.: después de vacaciones"></label>
+              <button class="btn btn-gold" type="submit">Guardar</button>
+            </form>
+            <p class="login-error" id="medida-msg" hidden></p>
+          </article>
+          <article class="train-card">
+            <h2>Evolución del peso</h2>
+            <div class="chart-box perfil-chart" id="medida-chart"><p class="muted">Aún no hay registros.</p></div>
+          </article>
+        </div>
+        <article class="train-card" style="margin-top:18px">
+          <h2>Historial</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Fecha</th><th>Peso</th><th>Estatura</th><th>IMC</th><th>Nota</th><th></th></tr></thead>
+              <tbody id="medida-hist"></tbody>
+            </table>
+          </div>
         </article>
+      </div>
+
+      <!-- FOTOS DE AVANCE -->
+      <div class="socio-tab" data-panel="fotos" hidden>
+        <div class="socio-cards">
+          <article class="train-card">
+            <h2>Subir foto de avance</h2>
+            <form id="foto-form" class="dues-form">
+              <label>Fecha <input id="foto-fecha" type="date" required></label>
+              <label>Nota (opcional) <input id="foto-nota" maxlength="80" placeholder="Ej.: frente, semana 4"></label>
+              <label class="btn btn-ghost file-btn">Elegir foto
+                <input id="foto-file" type="file" accept="image/*" required>
+              </label>
+              <button class="btn btn-gold" type="submit">Guardar foto</button>
+            </form>
+            <p class="muted mini">La foto se comprime en tu teléfono antes de guardarse. Solo la ves tú (y el gimnasio).</p>
+            <p class="login-error" id="foto-msg" hidden></p>
+          </article>
+          <article class="train-card">
+            <h2>Antes y después</h2>
+            <div class="form-row">
+              <label class="muted">Antes <select id="cmp-antes"></select></label>
+              <label class="muted">Después <select id="cmp-despues"></select></label>
+            </div>
+            <div class="cmp-box" id="cmp-box">
+              <p class="muted">Sube al menos dos fotos para comparar.</p>
+            </div>
+          </article>
+        </div>
+        <article class="train-card" style="margin-top:18px">
+          <h2>Mi galería</h2>
+          <div class="foto-grid" id="foto-grid"><p class="muted">Todavía no hay fotos.</p></div>
+        </article>
+      </div>
+
+      <!-- PAGOS -->
+      <div class="socio-tab" data-panel="pagos" hidden>
+        <div class="socio-cards">
+          <article class="train-card">
+            <h2>Mensualidad</h2>
+            <p class="muted" id="pago-mens-info">—</p>
+            <div class="gate-actions">
+              <button class="btn btn-gold" type="button" id="pago-mens-btn">Generar código de pago</button>
+            </div>
+            <p class="login-error" id="pago-mens-msg" hidden></p>
+          </article>
+          <article class="train-card">
+            <h2>Cómo pagar</h2>
+            <ol class="pasos-pago">
+              <li>Genera tu código (mensualidad o pedido de la tienda).</li>
+              <li>Paga con el QR Bre-B (llave <strong>@gymplanetafitnes</strong>) o en efectivo en recepción.</li>
+              <li>Escribe el código en la <strong>descripción</strong> de la transferencia.</li>
+              <li>Sube la foto del comprobante. El gimnasio lo verifica y tu pago queda listo.</li>
+            </ol>
+            <p class="muted mini">Los códigos pendientes vencen a las 48 horas.</p>
+          </article>
+        </div>
+        <article class="train-card" style="margin-top:18px">
+          <h2>Mis códigos de pago</h2>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>Código</th><th>Concepto</th><th>Monto</th><th>Fecha</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="codigos-hist"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <!-- TIENDA -->
+      <div class="socio-tab" data-panel="tienda" hidden>
+        <p class="demo-banner" id="tienda-ejemplo" hidden>Catálogo en preparación: los productos marcados «Precio de ejemplo» no tienen precio real todavía. Confirma en recepción antes de pagar.</p>
+        <div class="tienda-layout">
+          <div class="prod-grid" id="prod-grid"><p class="muted">Cargando productos…</p></div>
+          <aside class="train-card carrito" id="carrito">
+            <h2>Carrito</h2>
+            <div id="carrito-items"><p class="muted">Tu carrito está vacío.</p></div>
+            <div class="carrito-total"><span>Total</span><strong id="carrito-total">$ 0</strong></div>
+            <button class="btn btn-gold" type="button" id="carrito-pagar" disabled>Confirmar y pagar</button>
+            <button class="btn btn-ghost" type="button" id="carrito-vaciar">Vaciar</button>
+            <p class="login-error" id="carrito-msg" hidden></p>
+          </aside>
+        </div>
+        <button class="carrito-bar" type="button" id="carrito-bar" hidden><span>Ver carrito · <b id="carrito-bar-n">0</b></span><strong id="carrito-bar-total">$ 0</strong></button>
       </div>
     </section>
   </main>
 
-  <script src="firebase-config.js?v=20261203m"></script>
-  <script src="admin-logic.js?v=20261203m"></script>
-  <script src="socios.js?v=20261203m"></script>
+  <!-- Pantalla de pago (mensualidad o pedido) -->
+  <div class="admin-modal" id="modal-pagar" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2 id="pagar-titulo">Pagar</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-pagar" aria-label="Cerrar">×</button>
+      </div>
+      <p class="muted" id="pagar-concepto"></p>
+      <div class="pagar-grid">
+        <figure class="pay-qr">
+          <img id="pagar-qr-static" src="img/qr-pago-breb.webp" alt="QR de pago Bre-B Bancolombia de Gym Planeta Fitness" width="600" height="1069">
+          <div class="qr-monto" id="pagar-qr-monto" hidden></div>
+          <figcaption id="pagar-qr-cap">QR Bre-B · Llave: <strong id="pagar-llave">@gymplanetafitnes</strong></figcaption>
+        </figure>
+        <div>
+          <p class="eyebrow">Monto exacto</p>
+          <div class="socio-vence" id="pagar-monto">—</div>
+          <p class="eyebrow" style="margin-top:16px">Tu código</p>
+          <div class="codigo-big" id="pagar-codigo">PF-····</div>
+          <button class="chip" type="button" id="pagar-copiar">Copiar código</button>
+          <p class="socio-estado-txt" style="margin-top:12px">Escribe <strong id="pagar-codigo-2">el código</strong> en la <strong>descripción</strong> de la transferencia.</p>
+          <p class="muted mini" id="pagar-expira"></p>
+          <ul class="pay-methods pagar-otros" id="pagar-otros"></ul>
+          <p class="st-pill" id="pagar-estado">Pendiente</p>
+        </div>
+      </div>
+      <h3 class="hist-title">Comprobante</h3>
+      <div class="dues-form">
+        <label class="btn btn-ghost file-btn">Subir foto del comprobante
+          <input id="pagar-comprobante" type="file" accept="image/*">
+        </label>
+        <a class="btn btn-ghost" id="pagar-wa" href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer">Avisar por WhatsApp</a>
+      </div>
+      <img class="comprobante-prev" id="pagar-comp-prev" alt="Comprobante subido" hidden>
+      <p class="login-error" id="pagar-msg" hidden></p>
+      <div class="gate-actions">
+        <button class="btn btn-gold" type="button" data-close-modal="modal-pagar">Listo</button>
+        <button class="btn btn-ghost" type="button" id="pagar-anular">Anular código</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ver foto grande -->
+  <div class="admin-modal" id="modal-foto" hidden>
+    <div class="admin-modal-card">
+      <div class="admin-modal-bar">
+        <h2 id="foto-titulo">Foto</h2>
+        <button class="icon-btn" type="button" data-close-modal="modal-foto" aria-label="Cerrar">×</button>
+      </div>
+      <img class="foto-full" id="foto-full" alt="Foto de avance">
+      <div class="gate-actions">
+        <button class="btn btn-ghost" type="button" id="foto-borrar">Borrar foto</button>
+        <button class="btn btn-gold" type="button" data-close-modal="modal-foto">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js?v=20261207a"></script>
+  <script src="admin-logic.js?v=20261207a"></script>
+  <script src="img-tools.js?v=20261207a"></script>
+  <script src="qrcode.js?v=20261207a"></script>
+  <script src="socios.js?v=20261207a"></script>
 </body>
 </html>

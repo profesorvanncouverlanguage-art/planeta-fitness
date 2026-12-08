@@ -50,9 +50,10 @@
     panels.forEach(p => p.classList.toggle("active", p.id === "dia-"+id));
   }
   tabs.forEach(t => t.addEventListener("click", () => showDay(t.dataset.day)));
-  const mapDow = {1:"lunes",2:"martes",3:"miercoles",4:"jueves",5:"viernes"};
+  const mapDow = {1:"lunes",2:"martes",3:"miercoles",4:"jueves",5:"viernes",6:"sabado"};
   const todayDow = new Date().getDay();
-  showDay(mapDow[todayDow] || "lunes");
+  const hoyId = mapDow[todayDow];
+  showDay(hoyId && document.getElementById("dia-"+hoyId) ? hoyId : "lunes");
 
   /* details */
   document.addEventListener("click", (e)=>{
@@ -74,6 +75,9 @@
   const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const parse = s => { const [y,m,da]=s.split("-").map(Number); return new Date(y,m-1,da); };
   const isWeekday = d => d.getDay()>=1 && d.getDay()<=5;
+  /* El sábado es opcional: si entrenas suma a la racha, si descansas no la rompe. */
+  const isSabado = d => d.getDay()===6 && !!document.getElementById("dia-sabado");
+  const isEntreno = d => isWeekday(d) || isSabado(d);
 
   function load(){
     try{ return JSON.parse(localStorage.getItem(KEY)) || {days:{}, badges:[]}; }
@@ -86,6 +90,7 @@
     if(isWeekday(d) && !days[iso(d)]) d.setDate(d.getDate()-1);
     let n=0;
     for(let i=0;i<800;i++){
+      if(isSabado(d) && days[iso(d)]){ n++; d.setDate(d.getDate()-1); continue; }
       if(!isWeekday(d)){ d.setDate(d.getDate()-1); continue; }
       if(days[iso(d)]){ n++; d.setDate(d.getDate()-1); }
       else break;
@@ -216,10 +221,10 @@
         cell.className="cell";
         cell.textContent=String(day);
         if(k===todayIso) cell.classList.add("today");
-        if(!isWeekday(d)) cell.classList.add("rest");
+        if(!isEntreno(d)) cell.classList.add("rest");
         if(d>today) cell.classList.add("future");
         if(st.days[k]) cell.classList.add("done");
-        if(isWeekday(d) && d<=today){
+        if(isEntreno(d) && d<=today){
           cell.addEventListener("click", ()=>toggleDay(k, d.getDay()));
         }
         cal.appendChild(cell);
@@ -247,7 +252,7 @@
 
   function toggleDay(k, dow){
     const st=load();
-    const names={1:"lunes",2:"martes",3:"miercoles",4:"jueves",5:"viernes"};
+    const names={1:"lunes",2:"martes",3:"miercoles",4:"jueves",5:"viernes",6:"sabado"};
     const adding=!st.days[k];
     if(adding) st.days[k]=names[dow]||"entreno";
     else delete st.days[k];
@@ -287,7 +292,7 @@
     },
     markTodayIfNeeded(){
       const t=new Date();
-      if(!isWeekday(t)) return false;
+      if(!isEntreno(t)) return false;
       const k=iso(t);
       const st=load();
       if(st.days[k]) return false;

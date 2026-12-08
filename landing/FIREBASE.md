@@ -190,3 +190,55 @@ El panel tiene la tarjeta «Medios de pago» con el QR Bre-B de Bancolombia (lla
 - 2.768 filas → 1.030 socios (se unieron variantes de nombre cuando el celular coincidía) y 2.697 pagos (se quitaron 31 filas repetidas con la misma fecha y 40 filas sin valor, que eran continuaciones de planes prepagados).
 - Vencimiento = fecha de pago + duración del plan (1 mes calendario; 15 días; 1 semana; 2 meses; 3 meses; 1 año; o «hasta <mes>» cuando el nombre lo dice). Si renueva antes de vencer (hasta 45 días antes), se suma desde el vencimiento anterior.
 - IDs deterministas (`xl-…`, `xp-…`) y escritura solo si no existe: volver a importar no duplica ni pisa datos.
+
+## Perfil del socio, fotos de progreso, pagos con código y tienda — dic 2026 (versión 20261207a)
+
+### Por qué no se usa Firebase Storage
+El proyecto está en el plan Spark sin facturación: la API de Storage está deshabilitada y los buckets nuevos exigen Blaze.
+Por eso las imágenes (fotos de progreso, comprobantes, fotos de productos) se comprimen en el navegador (`img-tools.js`, WebP o JPEG) y se guardan como data URL en Firestore:
+miniatura ≤ 80 KB en un documento y versión HD ≤ 560 KB en otro. Si algún día se pasa a Blaze, se pueden migrar a Storage.
+
+### Colecciones nuevas
+| Ruta | Quién lee | Quién escribe |
+|---|---|---|
+| `perfiles/{uid}` (`correoAvisos`) | el socio dueño y el admin | el socio dueño |
+| `perfiles/{uid}/medidas/{id}` (fecha, peso, estatura) | dueño y admin | dueño (y admin) |
+| `perfiles/{uid}/fotos/{id}` (miniatura) y `fotosHD/{id}` | dueño y admin | dueño |
+| `codigosPago/{PF-XXXX}` | dueño y admin | socio crea (monto exacto de su mensualidad, validado contra `cuentas.valorMensual`) y solo puede marcar comprobante o anular mientras está pendiente y < 48 h; el admin aprueba/rechaza |
+| `comprobantes/{PF-XXXX}` | dueño y admin | dueño, mientras el código está pendiente |
+| `pedidos/{id}` | dueño y admin | socio crea junto con su código (validación cruzada con `getAfter`); el admin marca pagado/entregado |
+| `productos/{id}` | público | solo admin (CRUD en admin.html) |
+| `ajustesPublicos/pagos` | público | solo admin (llave Bre-B, Nequi, Bancolombia, DaviPlata, WhatsApp, QR) |
+
+### Flujo de pago con código (mensualidad o pedido de la tienda)
+1. El socio pulsa «Pagar mensualidad» o «Pagar pedido». Se crea `codigosPago/PF-XXXX` con el monto exacto y estado `pendiente` (la mensualidad reutiliza un código pendiente vigente).
+2. La pantalla muestra el QR Bre-B del gym, el monto, el código (con botón copiar) y los demás medios configurados. Pide escribir el código en la descripción de la transferencia y subir la foto del comprobante.
+3. En admin.html, «Por verificar» lista los códigos pendientes con su comprobante. Un clic en «Aprobar»: marca `verificado`, crea el pago en `pagos`, y si es mensualidad extiende el vencimiento (miembros, vencimientos y cuentas); si es pedido lo marca pagado y descuenta stock.
+4. Los códigos pendientes con más de 48 h pasan a `expirado` (las reglas ya no dejan subir comprobante) y su pedido a `anulado`.
+
+### Nequi y el QR con monto exacto
+- Nequi solo genera QR dinámicos con monto vía la API comercial (Nequi Negocios / Conecta, servicio `generatecodeqr`): exige contrato, certificación, credenciales de cliente y un servidor propio. No es viable hoy.
+- El QR Bre-B del gym es interoperable: se puede escanear desde Nequi, Bancolombia, DaviPlata y otros bancos. La app muestra el monto y el código bien visibles junto al QR.
+- Hay una opción EXPERIMENTAL, apagada por defecto («QR con monto» en Medios de pago): inserta el monto (tag 54) en el QR Bre-B y recalcula el CRC. Como el QR trae un hash de seguridad de Redeban, algunos bancos podrían rechazarlo. Probar con un pago real pequeño antes de activarla.
+- Los números de Nequi, Bancolombia y DaviPlata se ponen en admin.html → Medios de pago. Quedaron vacíos a propósito: no se inventaron.
+
+### Brevo (solo correo de confirmación al cliente)
+- Brevo NO lee pagos; solo envía el correo «tu pago fue confirmado».
+- La clave va como secreto, nunca en el código del cliente:
+  - Hoy (Spark): archivo `/workspace/planeta-audit/secretos/brevo.env` en el box, con `BREVO_API_KEY`, `BREVO_REMITENTE` (remitente verificado en Brevo) y `BREVO_REMITENTE_NOMBRE`. Se envía con `tools/enviar-confirmaciones.py --enviar` (sin `--enviar` es simulación).
+  - Con Blaze: `firebase functions:secrets:set BREVO_API_KEY` y desplegar `tools/functions` (función `confirmarPago`, preparada y no desplegada).
+- El correo del socio sale de `perfiles/{uid}.correoAvisos` (lo escribe el socio en su panel) o de `miembros.correo`.
+
+### Validación automática por correo (preparada, NO activada)
+`tools/validar-pagos-correo.py` lee los avisos de Bancolombia y Nequi por IMAP (o archivos `.eml`), busca el código PF-XXXX y el monto, y solo marca `autoCorreo` y `metodoSugerido` en el código; la aprobación sigue siendo un clic del admin. Para activarla falta:
+1. Un buzón que reciba las alertas de Bancolombia y Nequi.
+2. Una contraseña de aplicación IMAP en `/workspace/planeta-audit/secretos/correo-pagos.env`.
+3. Correos reales de ejemplo para ajustar las expresiones de cada banco.
+4. Una rutina programada que lo ejecute (por ejemplo cada 15 min).
+5. `PF_VALIDACION_ACTIVA=1` y `--marcar`, con la aprobación de Santiago.
+
+### Rutina (dic 2026)
+- Se agregó el Sábado (espalda, bíceps y abdomen). Las series y repeticiones están en `SABADO_RECETA` al principio de la sección del sábado en `build_html.py`; las marcadas «supuesto» conviene confirmarlas.
+- El sábado es opcional en la racha: si entrenas suma, si descansas no la rompe.
+- Los ejercicios con barra, mancuernas o peso corporal ya no muestran una máquina: la tarjeta usa la miniatura del video de técnica como imagen de referencia (lista `SIN_MAQUINA` en `build_html.py`).
+- Dirección actualizada a «Cra 14 # 146-52» (constante `DIR_CORTA`), con enlace a Google Maps.

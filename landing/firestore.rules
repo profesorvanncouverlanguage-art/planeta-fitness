@@ -52,6 +52,156 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    /* ---------- Perfil del socio, códigos de pago y tienda (dic 2026) ---------- */
+    function esSocio() {
+      return signedIn() && exists(/databases/$(database)/documents/cuentas/$(request.auth.uid));
+    }
+    function cuentaDe(uid) {
+      return get(/databases/$(database)/documents/cuentas/$(uid)).data;
+    }
+    function fechaISO(s) {
+      return s is string && s.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+    function imagenDataUrl(s, max) {
+      return s is string && s.size() < max && s.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$');
+    }
+
+    /* Peso y estatura: cada socio solo ve y escribe lo suyo. El admin lee todo. */
+    function medidaValida(d) {
+      return d.keys().hasOnly(['fecha', 'pesoKg', 'estaturaCm', 'nota', 'origen', 'creadoEn'])
+        && fechaISO(d.fecha)
+        && d.pesoKg is number && d.pesoKg >= 20 && d.pesoKg <= 350
+        && (!('estaturaCm' in d) || (d.estaturaCm is number && (d.estaturaCm == 0 || (d.estaturaCm >= 90 && d.estaturaCm <= 250))))
+        && (!('nota' in d) || (d.nota is string && d.nota.size() <= 120))
+        && (!('origen' in d) || d.origen in ['socio', 'excel', 'admin']);
+    }
+    /* Documento del perfil: solo el correo opcional para recibir confirmaciones de pago. */
+    match /perfiles/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isOwner(uid) && esSocio()
+        && request.resource.data.keys().hasOnly(['correoAvisos', 'actualizadoEn'])
+        && request.resource.data.correoAvisos is string
+        && request.resource.data.correoAvisos.size() <= 80
+        && (request.resource.data.correoAvisos == '' || request.resource.data.correoAvisos.matches('^[^@ ]+@[^@ ]+[.][^@ ]{2,}$'));
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+    match /perfiles/{uid}/medidas/{id} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if ((isOwner(uid) && esSocio()) || isAdmin()) && medidaValida(request.resource.data);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    /* Fotos de avance (comprimidas en el teléfono). Miniatura + versión grande aparte. */
+    match /perfiles/{uid}/fotos/{id} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && esSocio()
+        && request.resource.data.keys().hasOnly(['fecha', 'nota', 'thumb', 'w', 'h', 'bytes', 'creadoEn'])
+        && fechaISO(request.resource.data.fecha)
+        && imagenDataUrl(request.resource.data.thumb, 80000)
+        && (!('nota' in request.resource.data) || (request.resource.data.nota is string && request.resource.data.nota.size() <= 80));
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fecha', 'nota'])
+        && fechaISO(request.resource.data.fecha);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+    match /perfiles/{uid}/fotosHD/{id} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) && esSocio()
+        && request.resource.data.keys().hasOnly(['img', 'creadoEn'])
+        && imagenDataUrl(request.resource.data.img, 560000);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    /* Códigos de pago PF-XXXX (id del documento = código).
+       El socio crea el suyo con el monto exacto: mensualidad = su valorMensual en cuentas;
+       pedido = total del pedido creado en el mismo lote. Solo el admin lo verifica. */
+    function codigoSocioValido(code) {
+      let d = request.resource.data;
+      let c = cuentaDe(request.auth.uid);
+      return d.keys().hasOnly(['codigo', 'uid', 'miembroId', 'usuario', 'nombre', 'tipo', 'concepto', 'monto', 'estado', 'pedidoId', 'creadoEn'])
+        && code.matches('^PF-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$')
+        && d.codigo == code
+        && d.uid == request.auth.uid
+        && d.estado == 'pendiente'
+        && d.creadoEn == request.time
+        && d.miembroId == c.miembroId
+        && d.concepto is string && d.concepto.size() <= 120
+        && d.monto is int && d.monto > 0
+        && ((d.tipo == 'mensualidad' && d.pedidoId == '' && d.monto == c.valorMensual)
+          || (d.tipo == 'pedido' && d.pedidoId is string && d.pedidoId.size() > 0
+            && getAfter(/databases/$(database)/documents/pedidos/$(d.pedidoId)).data.uid == request.auth.uid
+            && getAfter(/databases/$(database)/documents/pedidos/$(d.pedidoId)).data.codigo == code
+            && getAfter(/databases/$(database)/documents/pedidos/$(d.pedidoId)).data.total == d.monto));
+    }
+    match /codigosPago/{code} {
+      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isAdmin() || (esSocio() && codigoSocioValido(code));
+      /* El socio solo puede marcar que subió comprobante o anular, mientras siga pendiente y antes de 48 h. */
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.estado == 'pendiente'
+        && request.time < resource.data.creadoEn + duration.value(48, 'h')
+        && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comprobante', 'comprobanteEn'])
+            && request.resource.data.comprobante == true
+            && request.resource.data.comprobanteEn == request.time)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'actualizadoEn'])
+            && request.resource.data.estado == 'anulado')));
+      allow delete: if false;
+    }
+
+    /* Foto del comprobante de un código. Solo el dueño del código (pendiente, < 48 h) y el admin. */
+    match /comprobantes/{code} {
+      allow get: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create, update: if signedIn()
+        && get(/databases/$(database)/documents/codigosPago/$(code)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/codigosPago/$(code)).data.estado == 'pendiente'
+        && request.time < get(/databases/$(database)/documents/codigosPago/$(code)).data.creadoEn + duration.value(48, 'h')
+        && request.resource.data.keys().hasOnly(['codigo', 'uid', 'img', 'w', 'h', 'creadoEn'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.codigo == code
+        && imagenDataUrl(request.resource.data.img, 560000);
+      allow delete: if isAdmin();
+    }
+
+    /* Pedidos de la tienda. Se crean junto con su código de pago. */
+    function pedidoValido(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['items', 'total', 'uid', 'miembroId', 'usuario', 'nombre', 'codigo', 'estado', 'creadoEn'])
+        && d.uid == request.auth.uid
+        && d.estado == 'pendiente'
+        && d.creadoEn == request.time
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 30
+        && d.total is int && d.total > 0
+        && d.codigo is string
+        && getAfter(/databases/$(database)/documents/codigosPago/$(d.codigo)).data.pedidoId == id
+        && getAfter(/databases/$(database)/documents/codigosPago/$(d.codigo)).data.uid == request.auth.uid;
+    }
+    match /pedidos/{id} {
+      allow get, list: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if esSocio() && pedidoValido(id);
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.uid == request.auth.uid
+        && resource.data.estado == 'pendiente'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'actualizadoEn'])
+        && request.resource.data.estado == 'anulado');
+      allow delete: if false;
+    }
+
+    /* Datos de pago visibles para los socios (llave Bre-B, número Nequi, etc.). Sin secretos.
+       Solo el admin los edita desde el panel. */
+    match /ajustesPublicos/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    /* Catálogo de la tienda: público para leer; solo el admin crea, edita o borra. */
+    match /productos/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     /* Consulta pública mínima desde la landing. El id es el hash del teléfono.
        Solo se puede leer UN documento si se conoce su id (get); no se puede listar.
        Contiene únicamente nombre de pila y fecha de vencimiento. */

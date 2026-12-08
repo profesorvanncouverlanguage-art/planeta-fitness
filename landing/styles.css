@@ -989,3 +989,23 @@ h2 .cart-count{vertical-align:middle;margin-left:6px}
 .ex img.ex-ref{object-fit:cover;object-position:center;background:#111;outline:1px dashed rgba(255,210,60,.35);outline-offset:-1px}
 
 .hero-meta .tel-nequi{display:block;color:var(--gold);font-size:.78rem;letter-spacing:.06em;margin-top:2px}
+
+/* ===== Portada: comida, perfil y tienda (20261208d) ===== */
+.pfx-sec{padding-block:clamp(44px,7vw,80px)}
+.meal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.meal-card{position:relative;background:linear-gradient(180deg,var(--bg-3),var(--bg-2));border:1px solid var(--line);border-radius:22px;padding:22px 22px 24px;overflow:hidden}
+.meal-card h3{font-family:var(--font-d);font-weight:400;font-size:1.7rem;letter-spacing:.03em;line-height:1;margin:2px 0 10px}
+.meal-card p{margin:0}
+.meal-card p:not(.eyebrow){color:var(--ink);opacity:.86;font-size:.98rem}
+.meal-n{position:absolute;right:16px;top:6px;font-family:var(--font-d);font-size:4.4rem;line-height:1;color:rgba(224,176,58,.16)}
+.pfx-i{width:44px;height:44px;color:var(--gold);margin-bottom:10px}
+.pfx-note{margin-top:22px;display:flex;gap:18px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px 24px;border-radius:22px;border:1px solid var(--gold);background:rgba(224,176,58,.07)}
+.pfx-note p{margin:0;flex:1 1 360px;color:var(--ink)}
+.pfx-actions{margin-top:22px;display:flex;gap:12px;flex-wrap:wrap}
+.prod-buy{margin-top:8px;min-height:44px;padding:10px 16px}
+.tiles-grid{grid-template-columns:repeat(9,1fr);gap:10px}
+.tiles-grid .tile span{font-size:.8rem;letter-spacing:.1em}
+@media (max-width:1000px){.tiles-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.meal-grid{grid-template-columns:repeat(2,1fr)}.tiles-grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.meal-grid{grid-template-columns:1fr}.pfx-actions .btn{flex:1 1 100%}.prod-buy{width:100%}}
+@media print{#comida,#mi-perfil,#tienda{display:none}}

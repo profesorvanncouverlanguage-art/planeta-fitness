@@ -13,7 +13,7 @@
   try { cart = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { cart = {}; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} };
   const prod = (id) => productos.find((p) => p.id === id);
-  function fail() { grid.innerHTML = '<p class="muted">No pudimos cargar el catálogo ahora. Escríbele a Zully por <a href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer">WhatsApp 310 567 6981</a> · 317 386 3239.</p>'; }
+  function fail() { grid.innerHTML = '<p class="muted">No pudimos cargar el catálogo ahora. Escríbele a Zully por <a href="https://wa.me/573105676981" target="_blank" rel="noopener noreferrer">WhatsApp 310 567 6981</a>.</p>'; }
 
   function lineas() {
     return Object.entries(cart).map(([id, cant]) => ({ p: prod(id), cant: Number(cant) || 0 })).filter((l) => l.p && l.cant > 0 && l.p.activo !== false);

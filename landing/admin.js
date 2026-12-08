@@ -1165,8 +1165,7 @@ lQIDAQAB
     if (ul) {
       const li = (t, v, pend) => `<li><strong>${t}</strong><span>${v ? esc(v) : pend ? "Pendiente: número sin confirmar" : ""}</span></li>`;
       ul.innerHTML = li("QR", `Bre-B Bancolombia · llave ${llave}`) + li("Efectivo", "En recepción")
-        + li("Nequi", m.nequiNumero ? `${m.nequiNumero}${m.nequiTitular ? " · " + m.nequiTitular : ""}` : "", true)
-        + li("Bancolombia", m.bancolombiaCuenta || "", true) + li("DaviPlata", m.daviplataNumero || "", true);
+        + li("Nequi", m.nequiNumero ? `${m.nequiNumero}${m.nequiTitular ? " · " + m.nequiTitular : ""}` : "", true);
     }
     const set = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v || ""; };
     set("#med-llave", m.brebLlave || "@gymplanetafitnes");
@@ -1185,8 +1184,8 @@ lQIDAQAB
       brebLlave: $("#med-llave").value.trim().slice(0, 40),
       nequiNumero: $("#med-nequi").value.replace(/[^\d ]/g, "").trim().slice(0, 20),
       nequiTitular: $("#med-nequi-titular").value.trim().slice(0, 60),
-      bancolombiaCuenta: $("#med-bancolombia").value.trim().slice(0, 40),
-      daviplataNumero: $("#med-daviplata").value.replace(/[^\d ]/g, "").trim().slice(0, 20),
+      bancolombiaCuenta: $("#med-bancolombia") ? $("#med-bancolombia").value.trim().slice(0, 40) : (X.medios.bancolombiaCuenta || ""),
+      daviplataNumero: $("#med-daviplata") ? $("#med-daviplata").value.replace(/[^\d ]/g, "").trim().slice(0, 20) : (X.medios.daviplataNumero || ""),
       whatsapp: $("#med-whatsapp").value.replace(/\D/g, "").slice(0, 15),
       qrPayload: payload, qrMontoActivo: qrMonto,
       actualizadoEn: ts(), actualizadoPor: (fbUser && fbUser.email) || ""

@@ -368,8 +368,8 @@
     }
     box.hidden = !dinamico; stat.hidden = dinamico;
     cap.innerHTML = dinamico
-      ? `QR Bre-B con el monto exacto · Llave: <strong>${esc(llave)}</strong>`
-      : `QR Bre-B · Llave: <strong>${esc(llave)}</strong> · escribe el monto exacto`;
+      ? `QR Nequi · Bre-B con el monto exacto · Llave: <strong>${esc(llave)}</strong>`
+      : `QR Nequi · Bre-B · Llave: <strong>${esc(llave)}</strong> · escribe el monto exacto`;
     const li = (t, v, copia) => `<li><strong>${t}</strong><span>${esc(v)}${copia ? ` <button class="chip" type="button" data-copiar="${esc(copia)}">Copiar</button>` : ""}</span></li>`;
     let h = li("Bre-B", `Llave ${llave} (sirve desde Nequi, Bancolombia, DaviPlata y otros bancos)`, llave);
     if (m.nequiNumero) h += li("Nequi", m.nequiNumero + (m.nequiTitular ? " · " + m.nequiTitular : ""), m.nequiNumero.replace(/\D/g, ""));

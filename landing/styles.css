@@ -987,3 +987,5 @@ h2 .cart-count{vertical-align:middle;margin-left:6px}
 
 /* Ejercicios sin máquina (dic 2026): imagen de referencia del movimiento */
 .ex img.ex-ref{object-fit:cover;object-position:center;background:#111;outline:1px dashed rgba(255,210,60,.35);outline-offset:-1px}
+
+.hero-meta .tel-nequi{display:block;color:var(--gold);font-size:.78rem;letter-spacing:.06em;margin-top:2px}

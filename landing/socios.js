@@ -423,7 +423,7 @@
   const ICON_PROD = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 6h14v6l3 4v24a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V16l3-4z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 22h20M14 34h20" stroke="currentColor" stroke-width="2.4"/></svg>`;
   function renderTienda() {
     const list = S.productos.filter((p) => p.activo !== false).sort((a, b) => (a.orden || 0) - (b.orden || 0) || String(a.nombre).localeCompare(b.nombre, "es"));
-    $("#tienda-ejemplo").hidden = !list.some((p) => p.ejemplo);
+    $("#tienda-ejemplo").hidden = false;
     $("#prod-grid").innerHTML = list.map((p) => {
       const n = cart[p.id] || 0;
       const agotado = !(Number(p.stock) > 0);
@@ -433,8 +433,6 @@
           ${p.categoria ? `<p class="eyebrow">${esc(p.categoria)}</p>` : ""}
           <h3>${esc(p.nombre)}</h3>
           ${p.descripcion ? `<p class="muted mini">${esc(p.descripcion)}</p>` : ""}
-          <div class="prod-precio">${cop(p.precio)}</div>
-          ${p.ejemplo ? `<span class="chip-match approx">Precio de ejemplo</span>` : ""}
           <p class="mini">${agotado ? "Agotado" : `Disponibles: ${Number(p.stock)}`}</p>
           <div class="qty">
             <button class="chip" type="button" data-menos="${esc(p.id)}" aria-label="Quitar uno" ${n ? "" : "disabled"}>−</button>
@@ -455,15 +453,14 @@
     const total = ls.reduce((a, l) => a + l.cant * Number(l.p.precio || 0), 0);
     const cnt = ls.reduce((a, l) => a + l.cant, 0);
     $("#carrito-items").innerHTML = ls.map((l) => `<div class="carrito-linea">
-        <div><strong>${esc(l.p.nombre)}</strong><span class="mini">${l.cant} × ${cop(l.p.precio)}</span></div>
+        <div><strong>${esc(l.p.nombre)}</strong><span class="mini">Cantidad: ${l.cant}</span></div>
         <div class="qty"><button class="chip" type="button" data-menos="${esc(l.p.id)}">−</button><span>${l.cant}</span><button class="chip" type="button" data-mas="${esc(l.p.id)}" ${l.cant >= Number(l.p.stock) ? "disabled" : ""}>+</button><button class="chip" type="button" data-quitar="${esc(l.p.id)}">Quitar</button></div>
       </div>`).join("") || `<p class="muted">Tu carrito está vacío.</p>`;
-    $("#carrito-total").textContent = cop(total);
-    $("#carrito-pagar").disabled = !ls.length;
+    waCarrito();
     const badge = $("#cart-count");
     badge.hidden = !cnt; badge.textContent = String(cnt);
     const bar = $("#carrito-bar");
-    if (bar) { bar.hidden = !cnt; $("#carrito-bar-n").textContent = String(cnt); $("#carrito-bar-total").textContent = cop(total); }
+    if (bar) { bar.hidden = !cnt; $("#carrito-bar-n").textContent = String(cnt); }
   }
   document.addEventListener("click", (e) => {
     const mas = e.target.closest("[data-mas]"), menos = e.target.closest("[data-menos]"), quitar = e.target.closest("[data-quitar]");
@@ -481,23 +478,22 @@
   });
   $("#carrito-bar").addEventListener("click", () => $("#carrito").scrollIntoView({ behavior: "smooth", block: "start" }));
   $("#carrito-vaciar").addEventListener("click", () => { cart = {}; saveCart(cart); renderTienda(); });
-  $("#carrito-pagar").addEventListener("click", async () => {
+  function waCarrito() {
+    const a = $("#carrito-pagar");
+    if (!a) return;
     const ls = lineas();
-    if (!ls.length) return;
-    const falta = ls.find((l) => l.cant > Number(l.p.stock));
-    if (falta) { msg("#carrito-msg", `Solo quedan ${falta.p.stock} de ${falta.p.nombre}.`); return; }
-    const items = ls.map((l) => ({ id: l.p.id, nombre: String(l.p.nombre).slice(0, 60), precio: Number(l.p.precio) || 0, cant: l.cant, ejemplo: Boolean(l.p.ejemplo) }));
-    const total = items.reduce((a, i) => a + i.precio * i.cant, 0);
-    const ej = items.some((i) => i.ejemplo) ? " (precio de ejemplo)" : "";
-    const lista = items.map((i) => `${i.cant}× ${i.nombre}`).join(", ");
-    const concepto = "Tienda: " + (lista.length > 100 - ej.length ? lista.slice(0, 97 - ej.length) + "…" : lista) + ej;
-    const btn = $("#carrito-pagar");
-    btn.disabled = true;
-    try {
-      const codigo = await crearCodigo("pedido", concepto, total, { items, total });
-      cart = {}; saveCart(cart);
-      try { renderTienda(); abrirPago(codigo); } catch (e2) { console.warn(e2); selectTab("pagos"); }
-    } catch (err) { msg("#carrito-msg", "No se pudo crear el pedido (" + (err.code || err.message) + ")."); btn.disabled = false; }
+    if (!ls.length) {
+      a.href = "https://wa.me/573105676981";
+      a.setAttribute("aria-disabled", "true");
+      return;
+    }
+    const lista = ls.map((l) => "- " + l.cant + " x " + l.p.nombre).join("\n");
+    const texto = "Hola Zully, quiero consultar el precio de estos productos de Planeta Fitness:\n" + lista;
+    a.href = "https://wa.me/573105676981?text=" + encodeURIComponent(texto);
+    a.removeAttribute("aria-disabled");
+  }
+  $("#carrito-pagar").addEventListener("click", (e) => {
+    if (!lineas().length) e.preventDefault();
   });
 
   /* ---------------- sesión ---------------- */

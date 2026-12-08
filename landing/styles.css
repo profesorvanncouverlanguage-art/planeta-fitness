@@ -1070,3 +1070,9 @@ h2 .cart-count{vertical-align:middle;margin-left:6px}
   .venc-table .chip{padding:6px 8px;font-size:.6rem}
   .venc-table .st-pill{white-space:nowrap}
 }
+
+.routine-pick{margin:8px 0 18px}
+.routine-pick-label{margin:0 0 10px;color:var(--muted);font-family:var(--font-s);letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}
+.routine-pick-btns{display:flex;gap:10px;flex-wrap:wrap}
+.routine-btn{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:12px 22px;min-height:48px;font-family:var(--font-s);letter-spacing:.12em;text-transform:uppercase;font-size:.9rem;cursor:pointer}
+.routine-btn:hover,.routine-btn[aria-pressed="true"]{background:var(--gold);color:#14110b;border-color:var(--gold)}

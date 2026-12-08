@@ -45,15 +45,41 @@
   /* day tabs */
   const tabs = $$(".day-tab");
   const panels = $$(".day-panel");
+  const ROUTINE_KEY = "pf-ibague-rutina-v1";
+  let currentDay = "lunes";
+  function readRoutine(){
+    try {
+      const saved = localStorage.getItem(ROUTINE_KEY);
+      if(saved === "hombre" || saved === "mujer") return saved;
+    } catch(e) {}
+    return "mujer";
+  }
+  let currentRoutine = readRoutine();
+  function panelRoutine(p){ return p.dataset.routine || "mujer"; }
+  function panelDay(p){
+    if(p.dataset.day) return p.dataset.day;
+    return (p.id || "").replace(/^dia-(hombre-)?/, "");
+  }
   function showDay(id){
-    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.day===id));
-    panels.forEach(p => p.classList.toggle("active", p.id === "dia-"+id));
+    currentDay = id;
+    tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.day===id ? "true" : "false"));
+    panels.forEach(p => p.classList.toggle("active", panelRoutine(p)===currentRoutine && panelDay(p)===id));
+  }
+  function showRoutine(routine){
+    currentRoutine = routine === "hombre" ? "hombre" : "mujer";
+    try { localStorage.setItem(ROUTINE_KEY, currentRoutine); } catch(e) {}
+    document.body.dataset.rutina = currentRoutine;
+    $$(".routine-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.routine===currentRoutine ? "true" : "false"));
+    showDay(currentDay);
+    document.dispatchEvent(new CustomEvent("pf:rutina", { detail: { routine: currentRoutine } }));
   }
   tabs.forEach(t => t.addEventListener("click", () => showDay(t.dataset.day)));
+  $$(".routine-btn").forEach(b => b.addEventListener("click", () => showRoutine(b.dataset.routine)));
   const mapDow = {1:"lunes",2:"martes",3:"miercoles",4:"jueves",5:"viernes",6:"sabado"};
   const todayDow = new Date().getDay();
   const hoyId = mapDow[todayDow];
-  showDay(hoyId && document.getElementById("dia-"+hoyId) ? hoyId : "lunes");
+  currentDay = (hoyId && document.getElementById("dia-"+hoyId)) ? hoyId : "lunes";
+  showRoutine(currentRoutine);
 
   /* details */
   document.addEventListener("click", (e)=>{

@@ -6,7 +6,21 @@
   if (!DATA_EL) return;
   const DATA = JSON.parse(DATA_EL.textContent);
   const EX = DATA.exercises || {};
-  const DAYS = DATA.days || [];
+  const ROUTINE_KEY = "pf-ibague-rutina-v1";
+  function currentRoutine(){
+    const fromBody = document.body.dataset.rutina;
+    if(fromBody === "hombre" || fromBody === "mujer") return fromBody;
+    try {
+      const saved = localStorage.getItem(ROUTINE_KEY);
+      if(saved === "hombre" || saved === "mujer") return saved;
+    } catch(e) {}
+    return "mujer";
+  }
+  function currentDays(){
+    const routines = DATA.routines || {};
+    const picked = routines[currentRoutine()];
+    return picked && picked.length ? picked : (DATA.days || []);
+  }
   const MACH = DATA.machines || {};
   const PERFIL_KEY = "pf-ibague-perfil-v1";
   const SETS_KEY = "pf-ibague-series-v1";
@@ -18,7 +32,7 @@
   const today = () => new Date();
   const isWeekday = (d) => d.getDay() >= 1 && d.getDay() <= 5;
   /* Sábado opcional (si la rutina lo trae): se puede cerrar el día, pero no es obligatorio. */
-  const isEntreno = (d) => isWeekday(d) || (d.getDay() === 6 && DAYS.some((x) => x.id === "sabado"));
+  const isEntreno = (d) => isWeekday(d) || (d.getDay() === 6 && currentDays().some((x) => x.id === "sabado"));
 
   function toast(msg) {
     const t = $("#toast");
@@ -65,7 +79,7 @@
   function dayMeta(d) {
     const map = { 1: "lunes", 2: "martes", 3: "miercoles", 4: "jueves", 5: "viernes", 6: "sabado" };
     const id = map[d.getDay()];
-    return DAYS.find((x) => x.id === id) || null;
+    return currentDays().find((x) => x.id === id) || null;
   }
 
   function pickPhrase(perfil, d, streak) {
@@ -955,6 +969,7 @@
   });
 
   /* ---------- arranque ---------- */
+  document.addEventListener("pf:rutina", () => { renderAllSets(); renderSaludo(false); });
   renderAllSets();
   renderSaludo(true);
   renderPlaylist();
